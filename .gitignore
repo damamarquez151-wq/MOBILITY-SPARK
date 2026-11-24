@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Mobility Spark ---
+.env
+*.xlsx
+datos/privado/
