@@ -1,0 +1,41 @@
+sentido,orden,nombre,lat,lon,radio_m,es_punto_control,es_base
+Huixquilucan→Toreo,1,BASE C,19.354929,-99.344163,100,no,si
+Huixquilucan→Toreo,2,ELEKTRA,19.360911,-99.349567,100,si,no
+Huixquilucan→Toreo,3,EDAYO,19.375638,-99.341645,100,si,no
+Huixquilucan→Toreo,4,OBRAJE,19.393526,-99.328985,100,no,no
+Huixquilucan→Toreo,5,MIRADOR,19.400167,-99.326250,100,si,no
+Huixquilucan→Toreo,6,ARCOS,19.403470,-99.330564,100,si,no
+Huixquilucan→Toreo,7,BACHO,19.409849,-99.324420,100,si,no
+Huixquilucan→Toreo,8,OFICINA,19.419026,-99.326437,100,si,no
+Huixquilucan→Toreo,9,MAQUINAS,19.422529,-99.329865,100,si,no
+Huixquilucan→Toreo,10,CANOA,19.426255,-99.334568,100,si,no
+Huixquilucan→Toreo,11,CEBADA,19.436528,-99.332141,100,no,no
+Huixquilucan→Toreo,12,CASTILLO,19.436680,-99.303890,100,no,no
+Huixquilucan→Toreo,13,CUARTOS,19.449044,-99.283841,100,no,no
+Huixquilucan→Toreo,14,L. LINDA,19.460285,-99.252262,100,no,no
+Huixquilucan→Toreo,15,MODULO,19.466502,-99.237876,100,no,no
+Huixquilucan→Toreo,16,NEGRITA,19.465555,-99.227191,100,no,no
+Huixquilucan→Toreo,17,ESCAPE,19.466036,-99.222690,100,no,no
+Huixquilucan→Toreo,18,CALLE 3,19.466217,-99.220777,100,no,no
+Huixquilucan→Toreo,19,LA PALMA,19.466324,-99.219107,100,no,no
+Huixquilucan→Toreo,20,GAZEL,19.463589,-99.214734,100,no,no
+Huixquilucan→Toreo,21,BASE A,19.460402,-99.216423,100,no,si
+Toreo→Huixquilucan,1,BASE A,19.460402,-99.216423,100,no,si
+Toreo→Huixquilucan,2,GAZEL,19.463589,-99.214734,100,no,no
+Toreo→Huixquilucan,3,LA PALMA,19.466324,-99.219107,100,no,no
+Toreo→Huixquilucan,4,CALLE 3,19.466217,-99.220777,100,si,no
+Toreo→Huixquilucan,5,ESCAPE,19.466036,-99.222690,100,no,no
+Toreo→Huixquilucan,6,NEGRITA,19.465555,-99.227191,100,no,no
+Toreo→Huixquilucan,7,MODULO,19.466502,-99.237876,100,no,no
+Toreo→Huixquilucan,8,L. LINDA,19.460285,-99.252262,100,si,no
+Toreo→Huixquilucan,9,CUARTOS,19.449044,-99.283841,100,si,no
+Toreo→Huixquilucan,10,CASTILLO,19.436680,-99.303890,100,no,no
+Toreo→Huixquilucan,11,CEBADA,19.436528,-99.332141,100,si,no
+Toreo→Huixquilucan,12,CANOA,19.426255,-99.334568,100,no,no
+Toreo→Huixquilucan,13,MAQUINAS,19.422529,-99.329865,100,si,no
+Toreo→Huixquilucan,14,OFICINA,19.419026,-99.326437,100,si,no
+Toreo→Huixquilucan,15,BACHO,19.409849,-99.324420,100,no,no
+Toreo→Huixquilucan,16,ARCOS,19.403470,-99.330564,100,si,no
+Toreo→Huixquilucan,17,MIRADOR,19.400167,-99.326250,100,no,no
+Toreo→Huixquilucan,18,OBRAJE,19.393526,-99.328985,100,no,no
+Toreo→Huixquilucan,19,BASE C,19.354929,-99.344163,100,no,si
