@@ -3,8 +3,8 @@
 const URL_DATOS = "demo/checadas_demo.json";
 
 // Qué se ve en las celdas:
-//   "horas"       = la hora real (como la hoja CHECADAS del Excel)
-//   "diferencias" = minutos tarde (+) o adelantado (−) (como la hoja TIEMPOS)
+//   "horas"       = la hora real, y se puede CAPTURAR (como la hoja CHECADAS del Excel)
+//   "diferencias" = minutos tarde (+) o adelantado (−), solo lectura (como la hoja TIEMPOS)
 let modo = "horas";
 
 // Guardamos los últimos datos para poder redibujar sin volver a pedirlos.
@@ -30,12 +30,83 @@ async function cargarChecadas() {
   }
 }
 
+// ---------- Ayudantes ----------
+
 // Convierte 5 → "+5", -1 → "-1", 0 → "0", null → "".
 function textoDiferencia(delta) {
   if (delta === null || delta === undefined) return "";
   if (delta > 0) return "+" + delta;
   return String(delta);
 }
+
+// "14:32" → 872 (minutos desde medianoche)
+function aMinutos(hhmm) {
+  const [horas, minutos] = hhmm.split(":").map(Number);
+  return horas * 60 + minutos;
+}
+
+// Lo que escribe Damaris → hora "HH:MM".
+// "1506", "15:06", "906" → "15:06", "15:06", "09:06"
+// "" → "" (borrar)      "1599", "abc", "2500" → null (inválido)
+function convertirHora(texto) {
+  const limpio = texto.trim().replace(":", "");
+  if (limpio === "") return "";
+  if (!/^\d{3,4}$/.test(limpio)) return null;
+  const numero = Number(limpio);
+  const horas = Math.floor(numero / 100);
+  const minutos = numero % 100;
+  if (horas > 23 || minutos > 59) return null;
+  return String(horas).padStart(2, "0") + ":" + String(minutos).padStart(2, "0");
+}
+
+// El globito que aparece al dejar el mouse sobre una celda.
+function textoDetalle(checada) {
+  if (!checada.hora_real) return "Programada " + checada.hora_programada + " · aún no pasa";
+  return "Programada " + checada.hora_programada + " · Real " + checada.hora_real +
+    " · " + textoDiferencia(checada.delta_min) + " min";
+}
+
+// ---------- Captura ----------
+
+// HOY: guarda solo en la pantalla y calcula la diferencia aquí.
+// MAÑANA: aquí va el PATCH /api/checadas/{id} de Jesús, y el servidor
+// regresa la diferencia y el amarillo ya calculados.
+function guardarHora(checada, hora) {
+  checada.hora_real = hora;
+  if (hora === null) {
+    checada.delta_min = null;
+    return;
+  }
+  let delta = aMinutos(hora) - aMinutos(checada.hora_programada);
+  if (delta < -720) delta += 1440; // pasó la medianoche
+  if (delta > 720) delta -= 1440;
+  checada.delta_min = delta;
+}
+
+// Se ejecuta cuando Damaris termina de escribir en una celda (Tab, Enter o clic afuera).
+function capturarHora(entrada, checada, celda) {
+  const hora = convertirHora(entrada.value);
+  if (hora === null) {
+    celda.classList.add("error");
+    celda.title = "Escribe la hora así: 1506 o 15:06";
+    return; // no se guarda nada
+  }
+  celda.classList.remove("error");
+  entrada.value = hora;
+  guardarHora(checada, hora === "" ? null : hora);
+  celda.title = textoDetalle(checada);
+}
+
+// Enter = bajar a la misma columna del siguiente viaje (como en Excel).
+function bajarAlSiguiente(entrada) {
+  const celda = entrada.parentElement;
+  const filaSiguiente = celda.parentElement.nextElementSibling;
+  if (!filaSiguiente) return;
+  const destino = filaSiguiente.cells[celda.cellIndex].querySelector("input");
+  if (destino) destino.focus();
+}
+
+// ---------- Dibujar ----------
 
 // 2) Armar la tabla: encabezado + una fila por viaje.
 function dibujarTabla(datos, idTabla, idTitulo) {
@@ -56,10 +127,7 @@ function dibujarTabla(datos, idTabla, idTitulo) {
   const cuerpo = tabla.createTBody();
   for (const fila of datos.filas) {
     const tr = cuerpo.insertRow();
-
-    // Viaje completo en gris (corrida perdida o unidad descompuesta, aprobada por el jefe)
     if (fila.color_viaje === "gris") tr.classList.add("gris");
-    // Viaje con una solicitud de gris esperando al jefe
     if (fila.solicitud_pendiente) tr.classList.add("pendiente-viaje");
 
     tr.insertCell().textContent = fila.eco;
@@ -71,29 +139,32 @@ function dibujarTabla(datos, idTabla, idTitulo) {
       const celda = tr.insertCell();
       if (!checada) continue; // este origen no pasa por este punto
 
-      // ¿Qué texto se ve?
       if (modo === "horas") {
-        celda.textContent = checada.hora_real ?? "";
+        // Una cajita para escribir la hora dentro de la celda
+        const entrada = document.createElement("input");
+        entrada.type = "text";
+        entrada.inputMode = "numeric";        // en celular abre el teclado de números
+        entrada.maxLength = 5;
+        entrada.value = checada.hora_real ?? "";
+        entrada.placeholder = checada.hora_programada; // la programada, en gris clarito
+        entrada.setAttribute("aria-label", "Hora real eco " + fila.eco + " en " + punto);
+        entrada.addEventListener("change", () => capturarHora(entrada, checada, celda));
+        entrada.addEventListener("keydown", (evento) => {
+          if (evento.key === "Enter") {
+            evento.preventDefault();
+            bajarAlSiguiente(entrada);
+          }
+        });
+        celda.appendChild(entrada);
       } else {
         celda.textContent = textoDiferencia(checada.delta_min);
         if (checada.delta_min > 0) celda.classList.add("tarde");
         if (checada.delta_min < 0) celda.classList.add("adelantado");
       }
 
-      // ¿De qué color es la celda?
-      if (COLORES_VALIDOS.includes(checada.color)) {
-        celda.classList.add(checada.color);
-      }
-      // ¿Tiene un verde esperando aprobación del jefe?
-      if (checada.solicitud_pendiente) {
-        celda.classList.add("pendiente");
-      }
-
-      // Al pasar el mouse: todo el detalle de la celda
-      celda.title = checada.hora_real
-        ? "Programada " + checada.hora_programada + " · Real " + checada.hora_real +
-          " · " + textoDiferencia(checada.delta_min) + " min"
-        : "Programada " + checada.hora_programada + " · aún no pasa";
+      if (COLORES_VALIDOS.includes(checada.color)) celda.classList.add(checada.color);
+      if (checada.solicitud_pendiente) celda.classList.add("pendiente");
+      celda.title = textoDetalle(checada);
     }
   }
 }

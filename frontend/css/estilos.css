@@ -90,3 +90,23 @@ tr.pendiente-viaje td:first-child { outline: 2px dashed var(--gris-oscuro); outl
 /* Números en modo "diferencias" */
 td.tarde      { color: #C00000; font-weight: 600; }  /* rojo, como los números rojos del Excel */
 td.adelantado { color: #1F5FA8; font-weight: 600; }  /* azul */
+
+/* ===== Captura: la cajita dentro de cada celda ===== */
+td input {
+  width: 56px;
+  border: none;
+  background: transparent;   /* deja ver el amarillo/verde de la celda */
+  text-align: center;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  padding: 2px;
+}
+td input:focus {
+  outline: 2px solid var(--naranja);  /* se ve claro en qué celda estás */
+  background: var(--blanco);
+}
+td input::placeholder { color: #C8C8C8; }   /* la hora programada, en gris clarito */
+
+/* Hora mal escrita */
+td.error { outline: 2px solid #C00000; outline-offset: -2px; }
+td.error input { color: #C00000; }
