@@ -1,0 +1,65 @@
+/* ===== Paleta de Mobility Spark ===== */
+:root {
+  --naranja: #FFAE3B;
+  --naranja-claro: #FFC97F;
+  --durazno: #FFDBA9;
+  --cobre: #CC8653;
+  --blanco: #FFFFFF;
+  --gris: #888888;
+  --gris-oscuro: #464646;
+  --negro: #000000;
+
+  /* Colores "en uso". El modo oscuro solo cambiará estos. */
+  --fondo: var(--blanco);
+  --texto: var(--negro);
+  --texto-suave: var(--gris-oscuro);
+  --borde: #D9D9D9;
+  --fila-par: #FFF5E8;
+}
+
+/* ===== Página ===== */
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 24px;
+  border-bottom: 4px solid var(--naranja);
+}
+header img { height: 56px; }
+header h1 { margin: 0; font-size: 22px; color: var(--cobre); }
+header p  { margin: 0; font-size: 14px; color: var(--texto-suave); }
+
+main { padding: 16px 24px; }
+#estado { font-size: 14px; color: var(--texto-suave); }
+h2 { font-size: 18px; margin: 16px 0 8px; color: var(--texto-suave); }
+
+/* ===== Tabla tipo Excel ===== */
+table {
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums; /* todos los números del mismo ancho, como en Excel */
+}
+th {
+  background: var(--naranja);
+  color: var(--negro);
+  padding: 6px 10px;
+  border: 1px solid var(--gris);
+  position: sticky; top: 0;   /* el encabezado se queda fijo al bajar */
+}
+td {
+  padding: 4px 10px;
+  border: 1px solid var(--borde);
+  text-align: center;
+  min-width: 56px;
+  height: 28px;
+}
+td:first-child { font-weight: 700; }         /* el ECO en negritas */
+tbody tr:nth-child(even) { background: var(--fila-par); }
+tbody tr:hover { background: var(--durazno); }

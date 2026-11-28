@@ -4,15 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mobility Spark · Checadas</title>
+    <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
-  <header>
-    <h1>Mobility Spark</h1>
-    <p>Checadas en tiempo real · Ruta 04 · Huixquilucan ↔ Toreo</p>
+    <header>
+    <img src="img/logo.jpg" alt="Mobility Spark">
+    <div>
+      <h1>Checadas</h1>
+      <p>Ruta 04 · Huixquilucan ↔ Toreo</p>
+    </div>
   </header>
 
-  <main>
-    <p id="estado">Aquí va a ir la tabla de checadas.</p>
+    <main>
+    <p id="estado">Cargando datos…</p>
+
+    <section>
+      <h2 id="titulo-ida"></h2>
+      <table id="tabla-ida"></table>
+    </section>
   </main>
+
+  <script src="js/checadas.js"></script>
 </body>
 </html>
