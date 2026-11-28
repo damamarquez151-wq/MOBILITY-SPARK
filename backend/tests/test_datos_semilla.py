@@ -72,6 +72,8 @@ def test_franjas_cubren_de_4_a_24_sin_huecos():
             (a_minutos(t["hora_desde"]), a_minutos(t["hora_hasta"]))
         )
     for clave, rangos in franjas.items():
+        if clave[1] == "CEBADA":
+            continue  # solo primeras salidas (la última 5:30), ver test_cebada_solo_hasta_las_5_30
         rangos = sorted(rangos)
         assert rangos[0][0] == a_minutos("04:00"), clave
         assert rangos[-1][1] == a_minutos("24:00"), clave
@@ -87,6 +89,32 @@ def test_minutos_vigentes_confirmados_por_damaris():
         return [int(t["minutos"]) for t in filas]
 
     assert minutos(IDA, "C", "04:00") == [6, 13, 20, 22, 25, 32, 38, 40]
-    assert minutos(IDA, "C", "08:59") == [8, 15, 23, 26, 30, 36, 42, 44]
+    assert minutos(IDA, "C", "09:00") == [8, 15, 23, 26, 30, 36, 42, 44]
     assert minutos(REGRESO, "NORMAL", "04:00") == [6, 16, 22, 30, 37, 41, 50]
-    assert minutos(REGRESO, "NORMAL", "08:57") == [8, 18, 24, 32, 39, 43, 52]
+    assert minutos(REGRESO, "NORMAL", "09:00") == [8, 18, 24, 32, 39, 43, 52]
+
+
+def test_codigos_y_puntos_por_codigo():
+    puntos = defaultdict(set)
+    for t in leer("tiempos_programados.csv"):
+        puntos[(t["sentido"], t["origen"])].add(t["parada"])
+    assert set(puntos) == {
+        (IDA, "C"), (IDA, "H"), (IDA, "I"), (IDA, "BACHO"),
+        (REGRESO, "NORMAL"), (REGRESO, "H"), (REGRESO, "I"), (REGRESO, "BACHO"), (REGRESO, "CEBADA"),
+    }
+    assert puntos[(IDA, "H")] == set(PUNTOS_IDA[3:])  # entra en ARCOS
+    assert puntos[(IDA, "I")] == set(PUNTOS_IDA[1:])  # entra en EDAYO
+    assert puntos[(IDA, "BACHO")] == set(PUNTOS_IDA[:5])  # hasta BACHO
+    assert puntos[(REGRESO, "BACHO")] == set(PUNTOS_REGRESO[:5])  # hasta MAQUINAS
+    assert puntos[(REGRESO, "CEBADA")] == {"MAQUINAS", "OFICINA", "ARCOS"}
+
+
+def test_dos_franjas_mañana_y_tarde():
+    franjas = {(t["hora_desde"], t["hora_hasta"]) for t in leer("tiempos_programados.csv")}
+    assert franjas == {("04:00", "09:00"), ("09:00", "24:00"), ("04:00", "24:00"), ("04:00", "05:31")}
+
+
+def test_cebada_solo_hasta_las_5_30():
+    cebada = [t for t in leer("tiempos_programados.csv") if t["origen"] == "CEBADA"]
+    assert {(t["hora_desde"], t["hora_hasta"]) for t in cebada} == {("04:00", "05:31")}
+    assert [int(t["minutos"]) for t in cebada] == [7, 11, 21]
