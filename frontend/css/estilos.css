@@ -63,3 +63,30 @@ td {
 td:first-child { font-weight: 700; }         /* el ECO en negritas */
 tbody tr:nth-child(even) { background: var(--fila-par); }
 tbody tr:hover { background: var(--durazno); }
+
+/* ===== Barra de botones ===== */
+.barra { margin: 8px 0; }
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 6px 14px;
+  border: 1px solid var(--cobre);
+  border-radius: 6px;
+  background: var(--blanco);
+  color: var(--cobre);
+  cursor: pointer;
+}
+button:hover { background: var(--durazno); }
+
+/* ===== Colores de estado (los del Excel, NO los de la marca) ===== */
+td.amarillo { background: #FFF34D; }   /* lo marca el sistema; Damaris puede quitarlo */
+td.verde    { background: #92D050; }   /* tráfico, aprobado por el jefe */
+td.gris, tr.gris td { background: #BFBFBF; } /* descompuesta o corrida perdida */
+
+/* Pendiente de aprobación del jefe: borde punteado */
+td.pendiente { outline: 2px dashed var(--gris-oscuro); outline-offset: -4px; }
+tr.pendiente-viaje td:first-child { outline: 2px dashed var(--gris-oscuro); outline-offset: -4px; }
+
+/* Números en modo "diferencias" */
+td.tarde      { color: #C00000; font-weight: 600; }  /* rojo, como los números rojos del Excel */
+td.adelantado { color: #1F5FA8; font-weight: 600; }  /* azul */
