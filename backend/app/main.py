@@ -1,0 +1,21 @@
+"""Arranque de la app. Correr desde la raíz del repo: uvicorn backend.app.main:app --reload"""
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+
+from .routers import ingesta
+
+app = FastAPI(title="Mobility Spark")
+app.include_router(ingesta.router)
+
+
+@app.get("/api/salud")
+def salud():
+    return {"estado": "ok"}
+
+
+# El frontend (Lili) se sirve como archivos estáticos cuando exista frontend/index.html.
+FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
+if (FRONTEND / "index.html").exists():
+    app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
