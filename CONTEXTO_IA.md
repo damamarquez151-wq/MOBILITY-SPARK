@@ -37,34 +37,52 @@ docs/                          # contrato API, decisiones, evidencias de prueba
 ## 5. Modelo de datos (contrato; cambiarlo solo vía PR aprobado por Carlos)
 
 - `ruta(id, nombre)` · `sentido(id, ruta_id, nombre)` → "Huixquilucan→Toreo", "Toreo→Huixquilucan"
-- `parada(id, sentido_id, orden, nombre, lat, lon, radio_m, es_punto_control)` — 36 paradas reales = solo para GPS/mapa. Los PUNTOS DE CONTROL (los del Excel) son:
-  - Huixquilucan→Toreo: ELEKTRA, EDAYO, MIRADOR, ARCOS, BACHO, OFICINA, MAQUINAS, CANOA
-  - Toreo→Huixquilucan: CALLE 3, L. LINDA, MAQUINAS, OFICINA, ARCOS
-- `tiempo_programado(sentido_id, origen, hora_desde, hora_hasta, parada_id, minutos)` — sustituye la hoja "tiempos" del Excel. Hora programada = SALIDA + minutos, y los minutos dependen del ORIGEN (C, H, I, SNTA, manzana…) y de la franja horaria de la salida. Ejemplo real (Huixquilucan→Toreo, origen C): salida antes de 9:00 → 6,13,20,22,25,31,36,38 min; desde 9:00 → 8,15,23,26,30,35,40,42 min. Origen H solo se checa desde ARCOS. Solo se opera el rol de LUNES A VIERNES.
+- `parada(id, sentido_id, orden, nombre, lat, lon, radio_m, es_punto_control, es_base)` — semilla en `datos/paradas.csv` (coordenadas confirmadas por Damaris, nov 2026). Radios (propuesta de Carlos, ajustables tras la prueba en ruta): 60 m normal; 50 m en ESCAPE, CALLE 3 y LA PALMA (están a menos de 210 m entre sí); 100 m en CUARTOS, CASTILLO y CEBADA (autopista). Los PUNTOS DE CONTROL (formato vigente de lunes a viernes, Excel desde el 03-11-2026) son:
+  - Huixquilucan→Toreo (8): ELEKTRA, EDAYO, MIRADOR, ARCOS, BACHO, OFICINA, MAQUINAS, CANOA. ELEKTRA y EDAYO solo existen en este sentido.
+  - Toreo→Huixquilucan (7): CALLE 3, L. LINDA (geocerca "LOMA"), CUARTOS, CEBADA, MAQUINAS, OFICINA, ARCOS. El regreso se checa solo hasta ARCOS.
+  - Bases (`es_base`): BASE C (salida a Toreo) y BASE A (salida a Huixquilucan). Los ramales San José y Canales están en `datos/paradas_ramales.csv`, con sus bases PLAN SANTA (origen H) y BASE CANALES (origen I); en la tarde no hay salidas de ida desde ahí, así que el MVP solo detecta salidas en BASE C y BASE A.
+- `tiempo_programado(id, sentido_id, origen, hora_desde, hora_hasta, parada_id, minutos, vigente_desde)` — semilla en `datos/tiempos_programados.csv`; sustituye la hoja "tiempos" del Excel. Hora programada = SALIDA + minutos. Los minutos salen de las constantes de las fórmulas del Excel (vigentes desde 03-11-2026), con la lógica corregida que pidió Damaris (nov 2026):
+  - Dos franjas en AMBOS sentidos, según la hora de salida: MAÑANA de 4:00 a 8:59 y TARDE de 9:00 a 23:59 (la franja incluye `hora_desde` y excluye `hora_hasta`). Las salidas de 0:00 a 3:59 pertenecen al día de operación anterior.
+  - Códigos de IDA (`origen`):
+    - C: mañana 6, 13, 20, 22, 25, 32, 38, 40 min; tarde 8, 15, 23, 26, 30, 36, 42, 44 min (ELEKTRA … CANOA).
+    - H (San José, entra en ARCOS): 25, 28, 35, 41, 43 min (ARCOS … CANOA), todo el día.
+    - I (Canales; el Excel lo llama también SNTA, es el mismo código): 25, 32, 34, 37, 44, 50, 52 min (EDAYO … CANOA), todo el día. Se corrigió el error "SANTA" de la columna BACHO.
+    - BACHO (en el Excel "bacho" o "bachilleres"; transporte escolar hasta Bachilleres): minutos de C según la franja, solo ELEKTRA … BACHO.
+  - Códigos de REGRESO (`origen`):
+    - NORMAL, H e I: mañana 6, 16, 22, 30, 37, 41, 50 min; tarde 8, 18, 24, 32, 39, 43, 52 min (CALLE 3 … ARCOS).
+    - BACHO (de Toreo a Bachilleres): minutos de NORMAL según la franja, se checa solo CALLE 3 … MAQUINAS.
+    - CEBADA (sale de Cebada; solo las primeras salidas, la última a las 5:30; después ya son salidas normales de Toreo): 7, 11, 21 min (MAQUINAS, OFICINA, ARCOS). En la tabla: franja 4:00 a 5:31.
+  - Se ELIMINAN manzana/MNZ/IXP. Cualquier otro código (yeto, escobal, canchas…) queda como OTRO: se registra la hora real pero sin hora programada ni delta. Solo se opera LUNES A VIERNES.
 - `unidad(id, eco, tipo_origen[C|H], dispositivo_id, activa)`
-- `rol_viaje(id, sentido_id, tipo_dia[LV|SAB|DOM|FEST|ESPECIAL], eco, hora_salida)`
+- `rol_viaje(id, sentido_id, tipo_dia[LV|SAB|DOM|FEST|ESPECIAL], eco, hora_salida)` — rol base de REFERENCIA. El checador de base decide las salidas cada día (tráfico, unidades en base), así que el rol no define los viajes reales.
+- `viaje(id, fecha_operacion, sentido_id, unidad_id, origen, hora_salida_programada, hora_salida_real, rol_viaje_id?)` — viaje REAL del día. El checador de base decide cada salida y la avisa por mensaje ("eco 24 10:32" = sale a las 10:32 en punto); el monitorista la captura en el sistema igual que hoy en el Excel (`POST /api/viajes`), y eso llena `hora_salida_programada`. Cuando el GPS detecta que esa unidad sale de la geocerca de su base (BASE C → ida, BASE A → regreso), llena `hora_salida_real` en ese viaje. Si el GPS detecta una salida sin viaje capturado, crea el viaje con programada = real y lo marca "sin confirmar" para que el monitorista lo revise. Las checadas se miden contra `hora_salida_programada`, así que un camión que sale tarde SÍ se ve tarde; la diferencia real − programada se muestra aparte. En regreso, el código por defecto es NORMAL (H e I tienen los mismos minutos hasta ARCOS). Los códigos se eligen de una lista cerrada (los de `tiempo_programado` + OTRO), así no hay errores de captura como "213" o ".".
 - `posicion(id, unidad_id, lat, lon, velocidad, fecha_hora_gps, fecha_hora_recibida)` — único (unidad_id, fecha_hora_gps)
-- `checada(id, rol_viaje_id, fecha, parada_id, hora_programada, hora_real, delta_min)`
+- `checada(id, viaje_id, parada_id, hora_programada, hora_real, delta_min, amarillo_auto, color_manual[verde|gris|amarillo|sin_color]?)` — único (viaje_id, parada_id). Color mostrado = `color_manual` si existe; si no, amarillo cuando `amarillo_auto`.
 - `usuario(id, nombre, rol[monitorista|jefe|coordinador|admin], hash_password)`
 
 Zona horaria: America/Mexico_City. Guardar en BD con zona horaria (timestamptz).
+Día de operación: de 4:00 a 3:59 del día siguiente; lo que sale después de medianoche pertenece al día anterior (`fecha_operacion`).
+`# TODO confirmar con Lili`: salida de Toreo a las 0:00 (propuesta: pertenece al día anterior y usa la franja de la TARDE) y días festivos entre semana (propuesta: el monitorista elige el tipo de día; US5 automática queda para después).
 
 ## 6. Contrato de API (el frontend solo usa esto)
 
 - `GET|POST /api/osmand` — recibe de Traccar Client: id, lat, lon, timestamp, speed (query, form o JSON). Responde 200.
 - `POST /api/posiciones` — mismo dato en JSON propio (simulador). `{dispositivo_id, lat, lon, fecha_hora, velocidad}`
 - `GET /api/unidades/ultima-posicion` — lista para el mapa (eco, lat, lon, fecha_hora, minutos_sin_transmitir).
-- `GET /api/checadas?sentido_id=&fecha=` — filas tipo Excel: eco, origen, salida, y por punto de control `{hora_real, delta_min, color}`.
+- `GET /api/checadas?sentido_id=&fecha=` — filas tipo Excel (un viaje por fila): eco, origen, salida, y por punto de control `{checada_id, hora_programada, hora_real, delta_min, color}`.
+- `PATCH /api/checadas/{id}/color` — `{color_manual: "verde"|"gris"|"amarillo"|"sin_color"|null}` (null = volver al color automático).
+- `POST /api/viajes` — el monitorista captura la salida que avisó el checador: `{eco, sentido_id, hora_salida_programada, origen?}`.
+- `PATCH /api/viajes/{id}` — el monitorista corrige `hora_salida_programada` u `origen`; se recalculan sus checadas.
 - `GET /api/catalogos/paradas?sentido_id=` · `GET /api/catalogos/rol?sentido_id=&tipo_dia=`
 - `POST /api/auth/login`
 
-Reglas de color (según Damaris):
+Reglas de color (confirmadas por Damaris, nov 2026):
 
 - Delta = hora real − hora programada, en minutos (+ tarde, − adelantado).
-- AMARILLO automático (confirmado por Damaris): en un mismo punto de control, la unidad cuyo delta supera por 3 min o más TANTO al de la unidad anterior (arriba) COMO al de la siguiente (abajo). Ej. +2, +5, +1 → el +5 va en amarillo. El monitorista puede quitar/poner el color con un clic.
-- Franjas horarias: 4:00–8:59 y 9:00–23:59 tienen tiempos programados distintos.
-- Prioridad del MVP: turno de la TARDE y origen C. Origen H (San José, no pasa por Mirador) queda en segundo plano.
-- VERDE (retraso por tráfico) lo marca el monitorista a mano: NO se automatiza.
+- AMARILLO automático: en un mismo punto de control y sentido, se compara cada unidad con la que pasó JUSTO ANTES y la que pasó JUSTO DESPUÉS por ese punto (orden real de paso, no orden de salida). Se marca si su delta es 3 min o más MAYOR que el de las dos, o 3 min o más MENOR que el de las dos. Ej. +1, +5, +2 → el +5 va en amarillo. La primera y la última del día se comparan solo con la vecina que tienen. El amarillo de una unidad se decide cuando pasa la siguiente. El monitorista puede quitarlo o ponerlo con un clic.
+- VERDE (retraso por tráfico) y GRIS (unidad reportada como descompuesta): los marca el monitorista a mano. NO se automatizan.
+- Hora real en un punto = primer paso por su geocerca durante el viaje (H e I de regreso pasan dos veces por ARCOS: cuenta la primera). El paso se detecta con el TRAMO entre dos posiciones consecutivas (punto del tramo más cercano a la parada, hora interpolada), no solo con posiciones dentro del radio; así un radio de 50–60 m no pierde pasos aunque el teléfono reporte cada 10 s.
+- Prioridad del MVP: turno de la TARDE. Ida: origen C (desde las 9:00 todas son C). Regreso: NORMAL, H (San José) e I (Canales). BACHO, CEBADA y OTRO se soportan pero son casi solo de la mañana.
 - En el Excel las horas reales se capturan como número HHMM (447 = 4:47).
 
 ## 7. Reglas de trabajo para la IA

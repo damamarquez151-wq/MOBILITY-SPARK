@@ -1,0 +1,94 @@
+sentido,origen,hora_desde,hora_hasta,parada,minutos,vigente_desde
+Huixquilucan→Toreo,C,04:00,09:00,ELEKTRA,6,2026-11-03
+Huixquilucan→Toreo,C,04:00,09:00,EDAYO,13,2026-11-03
+Huixquilucan→Toreo,C,04:00,09:00,MIRADOR,20,2026-11-03
+Huixquilucan→Toreo,C,04:00,09:00,ARCOS,22,2026-11-03
+Huixquilucan→Toreo,C,04:00,09:00,BACHO,25,2026-11-03
+Huixquilucan→Toreo,C,04:00,09:00,OFICINA,32,2026-11-03
+Huixquilucan→Toreo,C,04:00,09:00,MAQUINAS,38,2026-11-03
+Huixquilucan→Toreo,C,04:00,09:00,CANOA,40,2026-11-03
+Huixquilucan→Toreo,C,09:00,24:00,ELEKTRA,8,2026-11-03
+Huixquilucan→Toreo,C,09:00,24:00,EDAYO,15,2026-11-03
+Huixquilucan→Toreo,C,09:00,24:00,MIRADOR,23,2026-11-03
+Huixquilucan→Toreo,C,09:00,24:00,ARCOS,26,2026-11-03
+Huixquilucan→Toreo,C,09:00,24:00,BACHO,30,2026-11-03
+Huixquilucan→Toreo,C,09:00,24:00,OFICINA,36,2026-11-03
+Huixquilucan→Toreo,C,09:00,24:00,MAQUINAS,42,2026-11-03
+Huixquilucan→Toreo,C,09:00,24:00,CANOA,44,2026-11-03
+Huixquilucan→Toreo,H,04:00,24:00,ARCOS,25,2026-11-03
+Huixquilucan→Toreo,H,04:00,24:00,BACHO,28,2026-11-03
+Huixquilucan→Toreo,H,04:00,24:00,OFICINA,35,2026-11-03
+Huixquilucan→Toreo,H,04:00,24:00,MAQUINAS,41,2026-11-03
+Huixquilucan→Toreo,H,04:00,24:00,CANOA,43,2026-11-03
+Huixquilucan→Toreo,I,04:00,24:00,EDAYO,25,2026-11-03
+Huixquilucan→Toreo,I,04:00,24:00,MIRADOR,32,2026-11-03
+Huixquilucan→Toreo,I,04:00,24:00,ARCOS,34,2026-11-03
+Huixquilucan→Toreo,I,04:00,24:00,BACHO,37,2026-11-03
+Huixquilucan→Toreo,I,04:00,24:00,OFICINA,44,2026-11-03
+Huixquilucan→Toreo,I,04:00,24:00,MAQUINAS,50,2026-11-03
+Huixquilucan→Toreo,I,04:00,24:00,CANOA,52,2026-11-03
+Huixquilucan→Toreo,BACHO,04:00,09:00,ELEKTRA,6,2026-11-03
+Huixquilucan→Toreo,BACHO,04:00,09:00,EDAYO,13,2026-11-03
+Huixquilucan→Toreo,BACHO,04:00,09:00,MIRADOR,20,2026-11-03
+Huixquilucan→Toreo,BACHO,04:00,09:00,ARCOS,22,2026-11-03
+Huixquilucan→Toreo,BACHO,04:00,09:00,BACHO,25,2026-11-03
+Huixquilucan→Toreo,BACHO,09:00,24:00,ELEKTRA,8,2026-11-03
+Huixquilucan→Toreo,BACHO,09:00,24:00,EDAYO,15,2026-11-03
+Huixquilucan→Toreo,BACHO,09:00,24:00,MIRADOR,23,2026-11-03
+Huixquilucan→Toreo,BACHO,09:00,24:00,ARCOS,26,2026-11-03
+Huixquilucan→Toreo,BACHO,09:00,24:00,BACHO,30,2026-11-03
+Toreo→Huixquilucan,NORMAL,04:00,09:00,CALLE 3,6,2026-11-03
+Toreo→Huixquilucan,NORMAL,04:00,09:00,L. LINDA,16,2026-11-03
+Toreo→Huixquilucan,NORMAL,04:00,09:00,CUARTOS,22,2026-11-03
+Toreo→Huixquilucan,NORMAL,04:00,09:00,CEBADA,30,2026-11-03
+Toreo→Huixquilucan,NORMAL,04:00,09:00,MAQUINAS,37,2026-11-03
+Toreo→Huixquilucan,NORMAL,04:00,09:00,OFICINA,41,2026-11-03
+Toreo→Huixquilucan,NORMAL,04:00,09:00,ARCOS,50,2026-11-03
+Toreo→Huixquilucan,NORMAL,09:00,24:00,CALLE 3,8,2026-11-03
+Toreo→Huixquilucan,NORMAL,09:00,24:00,L. LINDA,18,2026-11-03
+Toreo→Huixquilucan,NORMAL,09:00,24:00,CUARTOS,24,2026-11-03
+Toreo→Huixquilucan,NORMAL,09:00,24:00,CEBADA,32,2026-11-03
+Toreo→Huixquilucan,NORMAL,09:00,24:00,MAQUINAS,39,2026-11-03
+Toreo→Huixquilucan,NORMAL,09:00,24:00,OFICINA,43,2026-11-03
+Toreo→Huixquilucan,NORMAL,09:00,24:00,ARCOS,52,2026-11-03
+Toreo→Huixquilucan,H,04:00,09:00,CALLE 3,6,2026-11-03
+Toreo→Huixquilucan,H,04:00,09:00,L. LINDA,16,2026-11-03
+Toreo→Huixquilucan,H,04:00,09:00,CUARTOS,22,2026-11-03
+Toreo→Huixquilucan,H,04:00,09:00,CEBADA,30,2026-11-03
+Toreo→Huixquilucan,H,04:00,09:00,MAQUINAS,37,2026-11-03
+Toreo→Huixquilucan,H,04:00,09:00,OFICINA,41,2026-11-03
+Toreo→Huixquilucan,H,04:00,09:00,ARCOS,50,2026-11-03
+Toreo→Huixquilucan,H,09:00,24:00,CALLE 3,8,2026-11-03
+Toreo→Huixquilucan,H,09:00,24:00,L. LINDA,18,2026-11-03
+Toreo→Huixquilucan,H,09:00,24:00,CUARTOS,24,2026-11-03
+Toreo→Huixquilucan,H,09:00,24:00,CEBADA,32,2026-11-03
+Toreo→Huixquilucan,H,09:00,24:00,MAQUINAS,39,2026-11-03
+Toreo→Huixquilucan,H,09:00,24:00,OFICINA,43,2026-11-03
+Toreo→Huixquilucan,H,09:00,24:00,ARCOS,52,2026-11-03
+Toreo→Huixquilucan,I,04:00,09:00,CALLE 3,6,2026-11-03
+Toreo→Huixquilucan,I,04:00,09:00,L. LINDA,16,2026-11-03
+Toreo→Huixquilucan,I,04:00,09:00,CUARTOS,22,2026-11-03
+Toreo→Huixquilucan,I,04:00,09:00,CEBADA,30,2026-11-03
+Toreo→Huixquilucan,I,04:00,09:00,MAQUINAS,37,2026-11-03
+Toreo→Huixquilucan,I,04:00,09:00,OFICINA,41,2026-11-03
+Toreo→Huixquilucan,I,04:00,09:00,ARCOS,50,2026-11-03
+Toreo→Huixquilucan,I,09:00,24:00,CALLE 3,8,2026-11-03
+Toreo→Huixquilucan,I,09:00,24:00,L. LINDA,18,2026-11-03
+Toreo→Huixquilucan,I,09:00,24:00,CUARTOS,24,2026-11-03
+Toreo→Huixquilucan,I,09:00,24:00,CEBADA,32,2026-11-03
+Toreo→Huixquilucan,I,09:00,24:00,MAQUINAS,39,2026-11-03
+Toreo→Huixquilucan,I,09:00,24:00,OFICINA,43,2026-11-03
+Toreo→Huixquilucan,I,09:00,24:00,ARCOS,52,2026-11-03
+Toreo→Huixquilucan,BACHO,04:00,09:00,CALLE 3,6,2026-11-03
+Toreo→Huixquilucan,BACHO,04:00,09:00,L. LINDA,16,2026-11-03
+Toreo→Huixquilucan,BACHO,04:00,09:00,CUARTOS,22,2026-11-03
+Toreo→Huixquilucan,BACHO,04:00,09:00,CEBADA,30,2026-11-03
+Toreo→Huixquilucan,BACHO,04:00,09:00,MAQUINAS,37,2026-11-03
+Toreo→Huixquilucan,BACHO,09:00,24:00,CALLE 3,8,2026-11-03
+Toreo→Huixquilucan,BACHO,09:00,24:00,L. LINDA,18,2026-11-03
+Toreo→Huixquilucan,BACHO,09:00,24:00,CUARTOS,24,2026-11-03
+Toreo→Huixquilucan,BACHO,09:00,24:00,CEBADA,32,2026-11-03
+Toreo→Huixquilucan,BACHO,09:00,24:00,MAQUINAS,39,2026-11-03
+Toreo→Huixquilucan,CEBADA,04:00,05:31,MAQUINAS,7,2026-11-03
+Toreo→Huixquilucan,CEBADA,04:00,05:31,OFICINA,11,2026-11-03
+Toreo→Huixquilucan,CEBADA,04:00,05:31,ARCOS,21,2026-11-03
