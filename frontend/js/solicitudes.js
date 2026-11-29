@@ -11,8 +11,8 @@ function puedeAprobar() {
   return sesion !== null && sesion.rol === "jefe_servicio";
 }
 
-// TEMPORAL: arma la lista con lo que está pendiente en las tablas.
-// MAÑANA: GET /api/solicitudes?jornada_id=…&estado=pendiente
+// Arma la lista con lo que está pendiente en las tablas. Sirve igual con servidor y sin él:
+// GET /api/checadas ya trae "solicitud_pendiente" en cada celda y en cada viaje.
 function listarSolicitudes() {
   const lista = [];
   for (const [clave, datos] of Object.entries(datosPorSentido)) {
@@ -108,10 +108,23 @@ function crearTarjetaSolicitud(item) {
   return tarjeta;
 }
 
-// HOY: cambia solo en pantalla.
-// MAÑANA: PATCH /api/solicitudes/{id} {decision: "aprobar" | "rechazar"}
-function resolverSolicitud(item, decision) {
+// Con servidor: PATCH /api/solicitudes/{id} {decision: "aprobar" | "rechazar"} y luego se
+// vuelven a pedir las tablas, para ver el color tal como quedó en la base.
+async function resolverSolicitud(item, decision) {
   const { clave, fila, checada, solicitud } = item;
+  if (!SIN_SERVIDOR) {
+    const respuesta = await pedirConSesion("/api/solicitudes/" + solicitud.solicitud_id, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ decision }),
+    });
+    if (!respuesta.ok) {
+      avisar("No se pudo " + decision + ": " + (await leerError(respuesta)));
+    }
+    await cargarTodo(); // trae el color real (o quita la tarjeta si otro jefe ya la resolvió)
+    dibujarSolicitudes();
+    return;
+  }
   if (solicitud.tipo === "verde") {
     checada.solicitud_pendiente = null;
     if (decision === "aprobar") checada.color = "verde";
