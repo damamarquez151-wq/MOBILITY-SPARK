@@ -27,6 +27,21 @@
   </header>
 
   <main>
+    <!-- ===== Abrir el día (solo aparece si todavía no se abre) ===== -->
+    <section id="panel-nuevo-dia" class="panel-nuevo-dia" hidden>
+      <h2>Abrir el día de hoy</h2>
+      <p>Todavía no se abre el día. Marca qué jefes de servicio pueden ver la información de hoy.
+         Su acceso termina solo a las 4:00 de mañana.</p>
+      <fieldset class="lista-jefes" id="lista-jefes">
+        <legend>Jefes de servicio autorizados</legend>
+      </fieldset>
+      <button id="boton-abrir-dia" class="principal" type="button">Abrir el día</button>
+      <p id="mensaje-dia" class="mensaje-error" role="alert"></p>
+    </section>
+    <p id="aviso-dia" class="aviso" role="alert" hidden></p>
+
+    <!-- Todo lo del día: aparece cuando el día ya está abierto -->
+    <div id="contenido-dia" hidden>
     <!-- Pestañas, como las hojas del Excel -->
     <div class="barra">
       <div class="pestanas" role="tablist">
@@ -98,6 +113,7 @@
       <h2>Solicitudes pendientes</h2>
       <div id="lista-solicitudes" class="lista-solicitudes"></div>
     </section>
+    </div>
   </main>
 
   <!-- Menú que sale con clic derecho en una celda -->
@@ -123,6 +139,7 @@
   </dialog>
 
   <script src="js/sesion.js"></script>
+  <script src="js/jornada.js"></script>
   <script src="js/solicitudes.js"></script>
   <script src="js/checadas.js"></script>
 </body>

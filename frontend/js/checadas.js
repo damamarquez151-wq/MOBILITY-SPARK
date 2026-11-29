@@ -68,7 +68,7 @@ async function cargarTodo() {
   const estado = document.getElementById("estado");
   try {
     await Promise.all(Object.keys(SENTIDOS).map(cargarSentido));
-    estado.textContent = "Datos del " + datosPorSentido.ida.fecha;
+    estado.textContent = textoDelDia();
   } catch (error) {
     estado.textContent = "No se pudieron cargar los datos: " + error.message;
   }
@@ -485,4 +485,11 @@ document.getElementById("pestana-solicitudes").addEventListener("click", () => c
 
 // ---------- 6) Arrancar ----------
 cambiarPestana(modo); // deja botones, formularios y ayuda como deben estar
-if (sesion) cargarTodo();
+// Primero el día (puede pedir "Abrir el día"); después las tablas.
+async function iniciar() {
+  const jornada = await prepararJornada();
+  if (!jornada) return; // falta abrir el día o este usuario no tiene acceso
+  document.getElementById("contenido-dia").hidden = false;
+  cargarTodo();
+}
+if (sesion) iniciar();
