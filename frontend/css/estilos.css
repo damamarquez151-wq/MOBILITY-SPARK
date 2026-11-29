@@ -136,3 +136,58 @@ td.error input { color: #C00000; }
 .form-viaje input:focus,
 .form-viaje select:focus { outline: 2px solid var(--naranja); }
 .mensaje { font-size: 14px; color: var(--texto-suave); align-self: center; }
+
+/* ===== Lo que tenga "hidden" nunca se ve (aunque tenga display: flex) ===== */
+[hidden] { display: none !important; }
+
+/* ===== Usuario y botón Salir, a la derecha del encabezado ===== */
+header .usuario {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+/* ===== Pantalla de inicio de sesión ===== */
+.pagina-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fila-par);
+}
+.caja-login {
+  width: 320px;
+  padding: 32px;
+  background: var(--blanco);
+  border-top: 4px solid var(--naranja);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.caja-login img { height: 72px; }
+.caja-login h1 { margin: 8px 0; font-size: 20px; color: var(--cobre); }
+#form-login { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+#form-login label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+#form-login input {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--gris);
+  border-radius: 6px;
+}
+#form-login input:focus { outline: 2px solid var(--naranja); }
+#form-login button { padding: 10px; border: none; background: var(--naranja); color: var(--negro); }
+#form-login button:hover { background: var(--naranja-claro); }
+#form-login button:disabled { opacity: 0.6; cursor: wait; }
+.mensaje-error { margin: 0; min-height: 1.2em; font-size: 14px; color: #C00000; text-align: center; }

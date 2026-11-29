@@ -1,0 +1,69 @@
+// =====================================================================
+//  Pantalla de inicio de sesión
+// =====================================================================
+
+// ---------- TEMPORAL: mientras Carlos no tenga POST /api/auth/login ----------
+// Usuarios de prueba SOLO para probar en tu computadora.
+// ⚠️ ANTES DE PUBLICAR EN RENDER: cambiar MODO_PRUEBA a false.
+const MODO_PRUEBA = true;
+const USUARIOS_PRUEBA = {
+  damaris: { rol: "monitorista", nombre: "Damaris" },
+  jefe: { rol: "jefe_servicio", nombre: "Jefe de prueba" },
+  admin: { rol: "admin", nombre: "Admin de prueba" },
+};
+const CONTRASENA_PRUEBA = "prueba123";
+// ---------- FIN DE LO TEMPORAL ----------
+
+// Pide entrar. Devuelve {token, rol, nombre} o lanza un error con un mensaje claro.
+async function iniciarSesion(nombre, password) {
+  if (MODO_PRUEBA) {
+    const usuario = USUARIOS_PRUEBA[nombre.toLowerCase()];
+    if (!usuario || password !== CONTRASENA_PRUEBA) {
+      throw new Error("Usuario o contraseña incorrectos.");
+    }
+    return { token: "token-de-prueba", rol: usuario.rol, nombre: usuario.nombre };
+  }
+
+  // Lo real (contrato, sección 6): POST /api/auth/login {nombre, password} → {token, rol, nombre}
+  const respuesta = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nombre, password }),
+  });
+  if (respuesta.status === 401) {
+    throw new Error("Usuario o contraseña incorrectos.");
+  }
+  if (!respuesta.ok) {
+    throw new Error("No se pudo entrar (error " + respuesta.status + "). Intenta de nuevo.");
+  }
+  return await respuesta.json();
+}
+
+// Si ya había entrado en esta pestaña, directo a la tabla.
+if (obtenerSesion()) {
+  location.href = "index.html";
+}
+
+// Cuando da "Entrar" (o Enter).
+document.getElementById("form-login").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const formulario = evento.target;
+  const mensaje = document.getElementById("mensaje-login");
+  const boton = formulario.querySelector("button");
+
+  mensaje.textContent = "";
+  boton.disabled = true;          // evita dos clics seguidos
+  boton.textContent = "Entrando…";
+  try {
+    const sesion = await iniciarSesion(formulario.nombre.value.trim(), formulario.password.value);
+    guardarSesion(sesion);
+    location.href = "index.html";
+  } catch (error) {
+    mensaje.textContent = error.message;
+    formulario.password.value = "";
+    formulario.password.focus();
+  } finally {
+    boton.disabled = false;
+    boton.textContent = "Entrar";
+  }
+});

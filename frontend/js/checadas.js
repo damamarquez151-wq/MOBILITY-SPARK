@@ -3,6 +3,19 @@
 //  El MISMO código dibuja las dos tablas (ida y regreso).
 // =====================================================================
 
+// ---------- 0) Sesión ----------
+// Sin sesión no se ve nada: exigirSesion() manda al login (está en sesion.js).
+const sesion = exigirSesion();
+
+// Solo la monitorista captura. El jefe y el admin ven la tabla en modo lectura.
+const PUEDE_CAPTURAR = sesion !== null && sesion.rol === "monitorista";
+
+if (sesion) {
+  document.getElementById("nombre-usuario").textContent =
+    sesion.nombre + " · " + (NOMBRES_ROL[sesion.rol] ?? sesion.rol);
+}
+document.getElementById("boton-salir").addEventListener("click", cerrarSesion);
+
 // Configuración de cada sentido. Todo lo que cambia entre ida y regreso vive aquí.
 //   url:     de dónde salen los datos. Hoy: archivos de ejemplo.
 //            Cuando Jesús termine: GET /api/checadas?jornada_id=…&sentido_id=…
@@ -40,7 +53,7 @@ const COLORES_VALIDOS = ["amarillo", "verde", "gris"];
 
 // Pide los datos de UN sentido y dibuja su tabla.
 async function cargarSentido(clave) {
-  const respuesta = await fetch(SENTIDOS[clave].url);
+  const respuesta = await pedirConSesion(SENTIDOS[clave].url);
   if (!respuesta.ok) {
     throw new Error("el servidor respondió " + respuesta.status + " (" + clave + ")");
   }
@@ -176,7 +189,10 @@ function dibujarTabla(clave) {
       const celda = tr.insertCell();
       if (!checada) continue; // este origen no pasa por este punto
 
-      if (modo === "horas") {
+      if (modo === "horas" && !PUEDE_CAPTURAR) {
+        // Jefe o admin: solo ven la hora, sin cajita para escribir
+        celda.textContent = checada.hora_real ?? "";
+      } else if (modo === "horas") {
         // Una cajita para escribir la hora dentro de la celda
         const entrada = document.createElement("input");
         entrada.type = "text";
@@ -279,6 +295,7 @@ function agregarViaje(evento, clave) {
 // Cada formulario ("form-ida", "form-regreso") usa la misma función con su clave.
 for (const clave of Object.keys(SENTIDOS)) {
   const formulario = document.getElementById("form-" + clave);
+  formulario.hidden = !PUEDE_CAPTURAR; // el jefe no agrega viajes
   formulario.addEventListener("submit", (evento) => agregarViaje(evento, clave));
   // Al volver a escribir en el formulario, se borra el aviso anterior.
   formulario.addEventListener("input", () => {
@@ -295,4 +312,4 @@ document.getElementById("boton-modo").addEventListener("click", () => {
 });
 
 // ---------- 6) Arrancar ----------
-cargarTodo();
+if (sesion) cargarTodo();
