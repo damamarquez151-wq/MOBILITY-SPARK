@@ -17,18 +17,20 @@ if (sesion) {
 document.getElementById("boton-salir").addEventListener("click", cerrarSesion);
 
 // Configuración de cada sentido. Todo lo que cambia entre ida y regreso vive aquí.
-//   url:     de dónde salen los datos. Hoy: archivos de ejemplo.
-//            Cuando Jesús termine: GET /api/checadas?jornada_id=…&sentido_id=…
-//   minutos: TEMPORAL, solo mientras no está el servidor (ver "Agregar viaje").
+//   sentido_id: el número del sentido en la base (1 = ida, 2 = regreso).
+//   demo:       archivo de ejemplo para probar en tu computadora sin servidor.
+//   minutos:    solo para el modo sin servidor (ver "Agregar viaje").
 const SENTIDOS = {
   ida: {
-    url: "demo/checadas_demo.json",
+    sentido_id: 1,
+    demo: "demo/checadas_demo.json",
     minutos: {
       C: { manana: [6, 13, 20, 22, 25, 32, 38, 40], tarde: [8, 15, 23, 26, 30, 36, 42, 44] },
     },
   },
   regreso: {
-    url: "demo/checadas_regreso_demo.json",
+    sentido_id: 2,
+    demo: "demo/checadas_regreso_demo.json",
     minutos: {
       NORMAL: { manana: [6, 16, 22, 30, 37, 41, 50], tarde: [8, 18, 24, 32, 39, 43, 52] },
       H: { manana: [6, 16, 22, 30, 37, 41, 50], tarde: [8, 18, 24, 32, 39, 43, 52] },
@@ -54,8 +56,14 @@ const COLORES_VALIDOS = ["amarillo", "verde", "gris"];
 // ---------- 1) Cargar ----------
 
 // Pide los datos de UN sentido y dibuja su tabla.
+// Con servidor: GET /api/checadas?jornada_id=…&sentido_id=…   Sin servidor: el archivo de ejemplo.
+function urlDatos(clave) {
+  if (SIN_SERVIDOR) return SENTIDOS[clave].demo;
+  return "/api/checadas?jornada_id=" + jornadaActual.id + "&sentido_id=" + SENTIDOS[clave].sentido_id;
+}
+
 async function cargarSentido(clave) {
-  const respuesta = await pedirConSesion(SENTIDOS[clave].url);
+  const respuesta = await pedirConSesion(urlDatos(clave));
   if (!respuesta.ok) {
     throw new Error("el servidor respondió " + respuesta.status + " (" + clave + ")");
   }
@@ -68,13 +76,54 @@ async function cargarTodo() {
   const estado = document.getElementById("estado");
   try {
     await Promise.all(Object.keys(SENTIDOS).map(cargarSentido));
-    estado.textContent = textoDelDia();
+    const ahora = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false });
+    estado.textContent = textoDelDia() + " · Actualizado " + ahora;
   } catch (error) {
     estado.textContent = "No se pudieron cargar los datos: " + error.message;
   }
 }
 
 // ---------- Ayudantes ----------
+
+// Saca el mensaje de error que manda el servidor ({"detail": "..."}), o uno genérico.
+async function leerError(respuesta) {
+  try {
+    const cuerpo = await respuesta.json();
+    if (typeof cuerpo.detail === "string") return cuerpo.detail;
+  } catch {
+    // la respuesta no traía JSON
+  }
+  return "error " + respuesta.status;
+}
+
+// Aviso rojo arriba de las tablas, que se borra solo a los 8 segundos.
+let temporizadorAviso = null;
+function avisar(texto) {
+  const aviso = document.getElementById("aviso-error");
+  aviso.textContent = texto;
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso = setTimeout(() => { aviso.textContent = ""; }, 8000);
+}
+
+// Busca una checada por su número en las dos tablas.
+function buscarChecada(checadaId) {
+  for (const datos of Object.values(datosPorSentido)) {
+    for (const fila of datos.filas) {
+      for (const checada of Object.values(fila.checadas)) {
+        if (checada && checada.checada_id === checadaId) return checada;
+      }
+    }
+  }
+  return null;
+}
+
+// Copia lo que regresó el servidor (hora, diferencia, color…) a nuestra copia de los datos.
+function aplicarCeldas(celdas) {
+  for (const celda of celdas) {
+    const checada = buscarChecada(celda.checada_id);
+    if (checada) Object.assign(checada, celda);
+  }
+}
 
 // Convierte 5 → "+5", -1 → "-1", 0 → "0", null → "".
 function textoDiferencia(delta) {
@@ -119,10 +168,21 @@ function textoDetalle(checada) {
 
 // ---------- 2) Captura ----------
 
-// HOY: guarda solo en la pantalla y calcula la diferencia aquí.
-// MAÑANA: aquí va el PATCH /api/checadas/{id} de Jesús, y el servidor
-// regresa la diferencia y el amarillo ya calculados.
-function guardarHora(checada, hora) {
+// Con servidor: PATCH /api/checadas/{id} {hora_real}. El servidor calcula la diferencia y el
+// amarillo, y regresa {cambiadas: [...]}: esta celda y las vecinas cuyo amarillo cambió.
+// Sin servidor: se calcula aquí mismo. Lanza un error con mensaje si el servidor no acepta.
+async function guardarHora(checada, hora) {
+  if (!SIN_SERVIDOR) {
+    const respuesta = await pedirConSesion("/api/checadas/" + checada.checada_id, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hora_real: hora }),
+    });
+    if (!respuesta.ok) throw new Error(await leerError(respuesta));
+    const resultado = await respuesta.json();
+    aplicarCeldas(resultado.cambiadas);
+    return;
+  }
   checada.hora_real = hora;
   if (hora === null || !checada.hora_programada) {
     checada.delta_min = null;
@@ -135,7 +195,7 @@ function guardarHora(checada, hora) {
 }
 
 // Se ejecuta cuando Damaris termina de escribir en una celda (Tab, Enter o clic afuera).
-function capturarHora(entrada, checada, celda) {
+async function capturarHora(entrada, checada, celda) {
   const hora = convertirHora(entrada.value);
   if (hora === null) {
     celda.classList.add("error");
@@ -144,8 +204,17 @@ function capturarHora(entrada, checada, celda) {
   }
   celda.classList.remove("error");
   entrada.value = hora;
-  guardarHora(checada, hora === "" ? null : hora);
-  celda.title = textoDetalle(checada);
+  celda.classList.add("guardando"); // se ve tenue mientras el servidor contesta
+  try {
+    await guardarHora(checada, hora === "" ? null : hora);
+    celda.title = textoDetalle(checada);
+  } catch (error) {
+    celda.classList.add("error");
+    celda.title = "No se guardó: " + error.message;
+    avisar("No se guardó la hora en " + (checada.punto ?? "esa celda") + ": " + error.message);
+  } finally {
+    celda.classList.remove("guardando");
+  }
 }
 
 // Enter = bajar a la misma columna del siguiente viaje (como en Excel).
@@ -330,17 +399,29 @@ document.getElementById("menu-celda").addEventListener("click", (evento) => {
   const { clave, fila, punto, checada } = celdaDelMenu;
   cerrarMenu();
   if (boton.dataset.accion === "amarillo") {
-    cambiarAmarillo(checada);
-    dibujarTabla(clave);
+    cambiarAmarillo(checada)
+      .then(() => dibujarTabla(clave))
+      .catch((error) => avisar("No se cambió el amarillo: " + error.message));
   } else {
     pedirMotivo(boton.dataset.accion, clave, fila, punto, checada);
   }
 });
 
-// HOY: solo en pantalla. MAÑANA: PATCH /api/checadas/{id}/color
+// Con servidor: PATCH /api/checadas/{id}/color
 //   {color_manual: "amarillo"} para poner, {color_manual: "sin_color"} para quitar.
-function cambiarAmarillo(checada) {
-  checada.color = (checada.color === "amarillo") ? null : "amarillo";
+async function cambiarAmarillo(checada) {
+  const nuevo = (checada.color === "amarillo") ? "sin_color" : "amarillo";
+  if (SIN_SERVIDOR) {
+    checada.color = (nuevo === "amarillo") ? "amarillo" : null;
+    return;
+  }
+  const respuesta = await pedirConSesion("/api/checadas/" + checada.checada_id + "/color", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ color_manual: nuevo }),
+  });
+  if (!respuesta.ok) throw new Error(await leerError(respuesta));
+  aplicarCeldas([await respuesta.json()]);
 }
 
 // Abre la ventanita para escribir el motivo del verde o del gris.
@@ -358,18 +439,35 @@ function pedirMotivo(tipo, clave, fila, punto, checada) {
   }
   motivo.value = "";
   dialogo.returnValue = ""; // borra la respuesta de la vez anterior
-  dialogo.onclose = () => {
+  dialogo.onclose = async () => {
     if (dialogo.returnValue !== "enviar") return; // canceló
-    enviarSolicitud(tipo, fila, checada, motivo.value.trim());
-    dibujarTabla(clave);
+    try {
+      await enviarSolicitud(tipo, fila, checada, motivo.value.trim());
+      dibujarTabla(clave);
+    } catch (error) {
+      avisar("No se envió la solicitud: " + error.message);
+    }
   };
   dialogo.showModal();
 }
 
-// HOY: solo marca "pendiente" en pantalla (borde punteado).
-// MAÑANA: POST /api/solicitudes {tipo: "verde", checada_id, motivo} o {tipo: "gris", viaje_id, motivo}
-function enviarSolicitud(tipo, fila, checada, motivo) {
-  const solicitud = { solicitud_id: Date.now(), tipo: tipo, motivo: motivo };
+// Con servidor: POST /api/solicitudes {tipo: "verde", checada_id, motivo} o {tipo: "gris", viaje_id, motivo}
+// En pantalla queda "pendiente" (borde punteado) hasta que el jefe decida.
+async function enviarSolicitud(tipo, fila, checada, motivo) {
+  let solicitud = { solicitud_id: Date.now(), tipo: tipo, motivo: motivo };
+  if (!SIN_SERVIDOR) {
+    const cuerpo = (tipo === "verde")
+      ? { tipo, checada_id: checada.checada_id, motivo }
+      : { tipo, viaje_id: fila.viaje_id, motivo };
+    const respuesta = await pedirConSesion("/api/solicitudes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cuerpo),
+    });
+    if (!respuesta.ok) throw new Error(await leerError(respuesta));
+    const creada = await respuesta.json();
+    solicitud = { solicitud_id: creada.solicitud_id, tipo: creada.tipo, motivo: creada.motivo };
+  }
   if (tipo === "verde") {
     checada.solicitud_pendiente = solicitud;
   } else {
@@ -379,10 +477,9 @@ function enviarSolicitud(tipo, fila, checada, motivo) {
 
 // ---------- 4) Agregar viaje ----------
 
-// TEMPORAL: solo mientras no está el servidor de Jesús.
+// SOLO SIN SERVIDOR (tu computadora con Live Server).
 // Arma una fila nueva con la misma forma que manda el servidor, con los minutos
 // de SENTIDOS[clave].minutos. Los orígenes que no están ahí quedan sin hora programada.
-// MAÑANA se borra y se usa POST /api/viajes, que calcula todo en el servidor.
 function crearFilaTemporal(clave, eco, origen, salida) {
   const datos = datosPorSentido[clave];
   const minutosSalida = aMinutos(salida);
@@ -409,10 +506,10 @@ function crearFilaTemporal(clave, eco, origen, salida) {
   });
   return fila;
 }
-// FIN DE LO TEMPORAL
+// FIN DE LO DEL MODO SIN SERVIDOR
 
 // Cuando Damaris da "Agregar viaje" (o Enter dentro del formulario) en una tabla.
-function agregarViaje(evento, clave) {
+async function agregarViaje(evento, clave) {
   evento.preventDefault(); // sin esto, el navegador recargaría la página
   const formulario = evento.target;
   const mensaje = document.getElementById("mensaje-" + clave);
@@ -432,8 +529,34 @@ function agregarViaje(evento, clave) {
   const datos = datosPorSentido[clave];
   if (!datos) return; // los datos aún no llegan
 
-  // MAÑANA: aquí va await POST /api/viajes, que responde la fila ya calculada.
-  const fila = crearFilaTemporal(clave, eco, origen, salida);
+  // Con servidor: POST /api/viajes, que responde la fila con sus horas programadas ya calculadas.
+  let fila;
+  if (SIN_SERVIDOR) {
+    fila = crearFilaTemporal(clave, eco, origen, salida);
+  } else {
+    const boton = formulario.querySelector("button");
+    boton.disabled = true; // evita agregar el mismo viaje dos veces
+    try {
+      const respuesta = await pedirConSesion("/api/viajes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jornada_id: jornadaActual.id,
+          sentido_id: SENTIDOS[clave].sentido_id,
+          eco: eco,
+          origen: origen,
+          salida: salida,
+        }),
+      });
+      if (!respuesta.ok) {
+        mensaje.textContent = "No se agregó: " + (await leerError(respuesta));
+        return;
+      }
+      fila = await respuesta.json();
+    } finally {
+      boton.disabled = false;
+    }
+  }
 
   datos.filas.push(fila);
   datos.filas.sort((a, b) => aMinutos(a.salida) - aMinutos(b.salida)); // orden por salida
@@ -482,6 +605,20 @@ function cambiarPestana(nuevoModo) {
 document.getElementById("pestana-checadas").addEventListener("click", () => cambiarPestana("checadas"));
 document.getElementById("pestana-tiempos").addEventListener("click", () => cambiarPestana("tiempos"));
 document.getElementById("pestana-solicitudes").addEventListener("click", () => cambiarPestana("solicitudes"));
+
+// ---------- 5b) Actualización automática ----------
+// Cada 30 segundos se vuelven a pedir las tablas, para ver lo que capturan otros
+// (sobre todo el jefe). No se hace mientras la monitorista está capturando en Checadas,
+// ni con el menú o la ventanita abiertos, para no moverle nada mientras trabaja.
+const CADA_CUANTO_MS = 30000;
+setInterval(async () => {
+  if (SIN_SERVIDOR || !jornadaActual) return;
+  if (modo === "checadas" && PUEDE_CAPTURAR) return;
+  if (!document.getElementById("menu-celda").hidden) return;
+  if (document.getElementById("dialogo-motivo").open) return;
+  await cargarTodo();
+  if (modo === "solicitudes") dibujarSolicitudes();
+}, CADA_CUANTO_MS);
 
 // ---------- 6) Arrancar ----------
 cambiarPestana(modo); // deja botones, formularios y ayuda como deben estar
