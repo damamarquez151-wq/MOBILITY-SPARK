@@ -61,6 +61,7 @@ function convertirHora(texto) {
 
 // El globito que aparece al dejar el mouse sobre una celda.
 function textoDetalle(checada) {
+  if (!checada.hora_programada) return "Sin hora programada (se calcula al conectar con el servidor)";
   if (!checada.hora_real) return "Programada " + checada.hora_programada + " · aún no pasa";
   return "Programada " + checada.hora_programada + " · Real " + checada.hora_real +
     " · " + textoDiferencia(checada.delta_min) + " min";
@@ -73,7 +74,7 @@ function textoDetalle(checada) {
 // regresa la diferencia y el amarillo ya calculados.
 function guardarHora(checada, hora) {
   checada.hora_real = hora;
-  if (hora === null) {
+  if (hora === null || !checada.hora_programada) {
     checada.delta_min = null;
     return;
   }
@@ -146,7 +147,7 @@ function dibujarTabla(datos, idTabla, idTitulo) {
         entrada.inputMode = "numeric";        // en celular abre el teclado de números
         entrada.maxLength = 5;
         entrada.value = checada.hora_real ?? "";
-        entrada.placeholder = checada.hora_programada; // la programada, en gris clarito
+        entrada.placeholder = checada.hora_programada ?? ""; // la programada, en gris clarito
         entrada.setAttribute("aria-label", "Hora real eco " + fila.eco + " en " + punto);
         entrada.addEventListener("change", () => capturarHora(entrada, checada, celda));
         entrada.addEventListener("keydown", (evento) => {
@@ -168,6 +169,87 @@ function dibujarTabla(datos, idTabla, idTitulo) {
     }
   }
 }
+
+// ---------- Agregar viaje ----------
+
+// TEMPORAL: solo mientras no está el servidor de Jesús.
+// Minutos de origen C en la ida (CONTEXTO_IA.md). Los demás orígenes quedan sin hora programada.
+// MAÑANA se borra este bloque y se usa POST /api/viajes, que calcula todo en el servidor.
+const MINUTOS_C = {
+  manana: [6, 13, 20, 22, 25, 32, 38, 40], // salidas de 4:00 a 8:59
+  tarde: [8, 15, 23, 26, 30, 36, 42, 44],  // salidas de 9:00 a 23:59
+};
+
+// "14:00" + 8 → "14:08"
+function sumarMinutos(hhmm, minutos) {
+  const total = (aMinutos(hhmm) + minutos) % 1440;
+  return String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+}
+
+// Arma una fila nueva con la misma forma que manda el servidor.
+function crearFilaTemporal(datos, eco, origen, salida) {
+  const minutosSalida = aMinutos(salida);
+  const franja = (minutosSalida >= 4 * 60 && minutosSalida < 9 * 60) ? "manana" : "tarde";
+  const fila = {
+    viaje_id: Date.now(), // un número único de mentira
+    eco: eco,
+    origen: origen,
+    salida: salida,
+    color_viaje: null,
+    solicitud_pendiente: null,
+    checadas: {},
+  };
+  datos.puntos.forEach((punto, i) => {
+    fila.checadas[punto] = {
+      checada_id: null,
+      hora_programada: origen === "C" ? sumarMinutos(salida, MINUTOS_C[franja][i]) : null,
+      hora_real: null,
+      delta_min: null,
+      color: null,
+      solicitud_pendiente: null,
+    };
+  });
+  return fila;
+}
+// FIN DE LO TEMPORAL
+
+// Cuando Damaris da "Agregar viaje" (o Enter dentro del formulario).
+document.getElementById("form-ida").addEventListener("submit", (evento) => {
+  evento.preventDefault(); // sin esto, el navegador recargaría la página
+  const formulario = evento.target;
+  const mensaje = document.getElementById("mensaje-ida");
+
+  const eco = formulario.eco.value.trim();
+  const origen = formulario.origen.value;
+  const salida = convertirHora(formulario.salida.value);
+
+  if (!eco) {
+    mensaje.textContent = "Falta el eco.";
+    return;
+  }
+  if (!salida) {
+    mensaje.textContent = "Escribe la salida así: 1432 o 14:32.";
+    return;
+  }
+  if (!ultimosDatos) return; // los datos aún no llegan
+
+  // MAÑANA: aquí va await POST /api/viajes, que responde la fila ya calculada.
+  const fila = crearFilaTemporal(ultimosDatos, eco, origen, salida);
+
+  ultimosDatos.filas.push(fila);
+  ultimosDatos.filas.sort((a, b) => aMinutos(a.salida) - aMinutos(b.salida)); // orden por salida
+  dibujarTabla(ultimosDatos, "tabla-ida", "titulo-ida");
+
+  mensaje.textContent = "Viaje " + eco + " de las " + salida + " agregado.";
+  formulario.eco.value = "";
+  formulario.salida.value = "";
+  formulario.eco.focus(); // lista para el siguiente viaje
+});
+
+// Al volver a escribir en el formulario, se borra el aviso anterior.
+document.getElementById("form-ida").addEventListener("input", () => {
+  document.getElementById("mensaje-ida").textContent = "";
+});
 
 // 3) El botón cambia entre "horas" y "diferencias" y redibuja.
 document.getElementById("boton-modo").addEventListener("click", () => {

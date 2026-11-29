@@ -23,6 +23,25 @@
 
     <section>
       <h2 id="titulo-ida"></h2>
+            <form id="form-ida" class="form-viaje">
+        <label>Eco
+          <input name="eco" size="5" autocomplete="off">
+        </label>
+        <label>Origen
+          <select name="origen">
+            <option>C</option>
+            <option>H</option>
+            <option>I</option>
+            <option>BACHO</option>
+            <option>OTRO</option>
+          </select>
+        </label>
+        <label>Salida
+            <input name="salida" size="5" maxlength="5" placeholder="1432" inputmode="numeric" autocomplete="off">
+        </label>
+        <button type="submit">Agregar viaje</button>
+        <span class="mensaje" id="mensaje-ida"></span>
+      </form>
       <table id="tabla-ida"></table>
     </section>
   </main>

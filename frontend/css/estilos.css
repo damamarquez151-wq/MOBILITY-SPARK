@@ -110,3 +110,29 @@ td input::placeholder { color: #C8C8C8; }   /* la hora programada, en gris clari
 /* Hora mal escrita */
 td.error { outline: 2px solid #C00000; outline-offset: -2px; }
 td.error input { color: #C00000; }
+
+/* ===== Formulario "Agregar viaje" ===== */
+.form-viaje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin: 8px 0 12px;
+}
+.form-viaje label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+.form-viaje input,
+.form-viaje select {
+  font: inherit;
+  padding: 5px 8px;
+  border: 1px solid var(--gris);
+  border-radius: 6px;
+}
+.form-viaje input:focus,
+.form-viaje select:focus { outline: 2px solid var(--naranja); }
+.mensaje { font-size: 14px; color: var(--texto-suave); align-self: center; }
