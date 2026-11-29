@@ -1,0 +1,3 @@
+# Solo para ENTRENAR el pronóstico (ia/entrenar_pronostico.py). El servidor no las necesita.
+scikit-learn>=1.3
+numpy>=1.24

@@ -1,0 +1,87 @@
+{
+  "descripcion": "Pronóstico de retraso por punto (regresión lineal Ridge). Ver ia/README.md.",
+  "entrenado_el": "2026-11-29",
+  "datos": {
+    "archivo": "checadas_historial.csv",
+    "dias": [
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-07"
+    ],
+    "checadas": 7641,
+    "ejemplos": 29640
+  },
+  "ventana_trafico_min": 45,
+  "unidades_trafico": 3,
+  "error_promedio_min": {
+    "con_dato": {
+      "modelo": 2.81,
+      "mismo_retraso": 3.58
+    },
+    "sin_dato": {
+      "modelo": 4.07,
+      "promedio_del_punto": 5.86
+    }
+  },
+  "con_dato_acierta_a_3_min_o_menos": 0.686,
+  "por_dia": [
+    {
+      "dia": "2026-11-03",
+      "error_modelo_min": 2.76,
+      "error_simple_min": 3.07,
+      "ejemplos": 5934
+    },
+    {
+      "dia": "2026-11-04",
+      "error_modelo_min": 2.78,
+      "error_simple_min": 3.71,
+      "ejemplos": 6847
+    },
+    {
+      "dia": "2026-11-05",
+      "error_modelo_min": 3.27,
+      "error_simple_min": 3.81,
+      "ejemplos": 6644
+    },
+    {
+      "dia": "2026-11-06",
+      "error_modelo_min": 3.74,
+      "error_simple_min": 5.46,
+      "ejemplos": 5880
+    },
+    {
+      "dia": "2026-11-07",
+      "error_modelo_min": 3.17,
+      "error_simple_min": 5.21,
+      "ejemplos": 4335
+    }
+  ],
+  "intercepto": -0.7723,
+  "coeficientes": {
+    "delta_ultimo": 0.6084,
+    "tiene_dato": 0.5459,
+    "delta_x_pasos": 0.0373,
+    "pasos": 0.8745,
+    "trafico": 0.385,
+    "sin_trafico": -2.8409,
+    "trafico_sin_dato": 0.295,
+    "tarde": 0.3817,
+    "punto:Huixquilucan→Toreo:ELEKTRA": 0.7028,
+    "punto:Huixquilucan→Toreo:EDAYO": 0.223,
+    "punto:Huixquilucan→Toreo:MIRADOR": -0.284,
+    "punto:Huixquilucan→Toreo:ARCOS": -0.1434,
+    "punto:Huixquilucan→Toreo:BACHO": -0.7063,
+    "punto:Huixquilucan→Toreo:OFICINA": -0.8238,
+    "punto:Huixquilucan→Toreo:MAQUINAS": -2.2085,
+    "punto:Huixquilucan→Toreo:CANOA": -2.7539,
+    "punto:Toreo→Huixquilucan:CALLE 3": 0.6,
+    "punto:Toreo→Huixquilucan:L. LINDA": 1.9719,
+    "punto:Toreo→Huixquilucan:CUARTOS": 2.6398,
+    "punto:Toreo→Huixquilucan:CEBADA": 0.791,
+    "punto:Toreo→Huixquilucan:MAQUINAS": 0.7362,
+    "punto:Toreo→Huixquilucan:OFICINA": -0.5874,
+    "punto:Toreo→Huixquilucan:ARCOS": -0.1574
+  }
+}
