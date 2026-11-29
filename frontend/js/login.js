@@ -4,8 +4,9 @@
 
 // ---------- TEMPORAL: mientras Carlos no tenga POST /api/auth/login ----------
 // Usuarios de prueba SOLO para probar en tu computadora.
-// ⚠️ ANTES DE PUBLICAR EN RENDER: cambiar MODO_PRUEBA a false.
-const MODO_PRUEBA = true;
+// Solo se activa en tu computadora (Live Server). En Render o Codespaces
+// se usa el login real de Carlos, aunque nadie se acuerde de cambiar nada.
+const MODO_PRUEBA = ["127.0.0.1", "localhost"].includes(location.hostname);
 const USUARIOS_PRUEBA = {
   damaris: { rol: "monitorista", nombre: "Damaris" },
   jefe: { rol: "jefe_servicio", nombre: "Jefe de prueba" },
