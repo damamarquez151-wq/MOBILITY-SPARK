@@ -39,7 +39,7 @@ backend/app/routers/             # auth.py y jornadas.py (Carlos) · checadas.py
                                  # informe.py (Damaris/Carlos) · ingesta.py (FASE 2, no se toca)
 frontend/                        # index.html, js/, css/, demo/ (Lili)
 datos/                           # CSV semilla: paradas, tiempos (sin datos personales)
-scripts/                         # crear_tablas.py, cargar_semilla.py, simulador.py (FASE 2)
+scripts/                         # crear_tablas.py, cargar_datos.py (Carlos), simulador.py (FASE 2)
 ia/                              # notebook y coeficientes del pronóstico (Jesús); el backend solo lee el JSON
 docs/                            # decisiones, cambio de alcance, evidencias de prueba
 ```
@@ -96,7 +96,7 @@ Cómo viaja el login (acordado en el grupo, 28 nov):
 
 Cuentas y días (Carlos):
 - `POST /api/auth/login` `{nombre, password}` → `{token, rol, nombre}`.
-- `POST /api/jornadas` `{jefes: [usuario_id, …]}` → abre la jornada de hoy (monitorista). `GET /api/jornadas/hoy` → la jornada abierta (o 404). `GET /api/jornadas` (historial, admin) · `GET /api/jornadas/{id}/csv`.
+- `POST /api/jornadas` `{jefes: [usuario_id, …]}` → abre la jornada de hoy (monitorista). Si ya existe, responde esa misma jornada (200) en lugar de crear otra o dar error: así un doble clic o una página recargada no confunden a la monitorista. `PATCH /api/jornadas/{id}` `{jefes: [usuario_id, …]}` → cambia qué jefes la ven (p. ej. autorizar a otro a media jornada). `GET /api/jornadas/hoy` → la jornada abierta (o 404). `GET /api/jornadas` (historial, admin) · `GET /api/jornadas/{id}/csv`.
 
 Checadas (Jesús):
 - `POST /api/viajes` `{jornada_id, sentido_id, eco, origen?, salida: "HH:MM"}` → crea el viaje y sus checadas vacías con su hora programada; responde la FILA completa (forma de abajo). 422 si el origen no es válido para el sentido o si es una combi fuera de un viaje BACHO.
