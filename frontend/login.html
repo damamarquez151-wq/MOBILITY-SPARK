@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobility Spark · Entrar</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="pagina-login">
+  <main class="caja-login">
+    <img src="img/logo.jpg" alt="Mobility Spark">
+    <h1>Iniciar sesión</h1>
+    <form id="form-login">
+      <label>Usuario
+        <input name="nombre" autocomplete="username" required autofocus>
+      </label>
+      <label>Contraseña
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit">Entrar</button>
+      <p id="mensaje-login" class="mensaje-error" role="alert"></p>
+    </form>
+  </main>
+
+  <script src="js/sesion.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
