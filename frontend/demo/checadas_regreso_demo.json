@@ -30,7 +30,7 @@
       }
     },
     {
-      "viaje_id": 7, "eco": "99", "origen": "H", "salida": "14:35", "color_viaje": null, "solicitud_pendiente": null,
+      "viaje_id": 7, "eco": "99", "origen": "H", "salida": "14:35", "color_viaje": null, "solicitud_pendiente": { "solicitud_id": 2, "tipo": "gris", "motivo": "Se ponchó una llanta en L. Linda" },
       "checadas": {
         "CALLE 3": { "checada_id": 215, "hora_programada": "14:43", "hora_real": "14:43", "delta_min": 0, "color": null, "solicitud_pendiente": null },
         "L. LINDA": { "checada_id": 216, "hora_programada": "14:53", "hora_real": "14:55", "delta_min": 2, "color": null, "solicitud_pendiente": null },

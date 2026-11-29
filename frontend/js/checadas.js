@@ -40,6 +40,7 @@ const SENTIDOS = {
 // Qué pestaña se ve (como las hojas del Excel de Damaris):
 //   "checadas" = solo para LLENAR la hora real. Sin colores ni cálculos.
 //   "tiempos"  = hora programada + minutos de más, con colores. Es la que revisa el jefe.
+//   "solicitudes" = verdes y grises esperando al jefe (está en solicitudes.js).
 // La monitorista empieza en Checadas; el jefe y el admin, en Tiempos.
 let modo = PUEDE_CAPTURAR ? "checadas" : "tiempos";
 
@@ -190,6 +191,7 @@ function dibujarTabla(clave) {
       }
     }
   }
+  actualizarContadorSolicitudes(); // el numerito de la pestaña Solicitudes
 }
 
 // Encabezado. En Tiempos lleva dos renglones: el punto arriba y "Prog. | Min." abajo.
@@ -458,13 +460,16 @@ for (const clave of Object.keys(SENTIDOS)) {
 // Pestañas Checadas / Tiempos.
 function cambiarPestana(nuevoModo) {
   modo = nuevoModo;
-  for (const nombre of ["checadas", "tiempos"]) {
+  for (const nombre of ["checadas", "tiempos", "solicitudes"]) {
     const pestana = document.getElementById("pestana-" + nombre);
     pestana.classList.toggle("activa", nombre === modo);
     pestana.setAttribute("aria-selected", String(nombre === modo));
   }
   // Checadas: las dos tablas lado a lado. Tiempos: una arriba de otra (son más anchas).
+  // Solicitudes: no hay tablas, solo la lista.
   document.getElementById("tablas").classList.toggle("apiladas", modo === "tiempos");
+  document.getElementById("tablas").hidden = (modo === "solicitudes");
+  document.getElementById("panel-solicitudes").hidden = (modo !== "solicitudes");
   // Formularios solo en Checadas; la ayuda del clic derecho solo en Tiempos.
   for (const clave of Object.keys(SENTIDOS)) {
     document.getElementById("form-" + clave).hidden = !(PUEDE_CAPTURAR && modo === "checadas");
@@ -472,9 +477,11 @@ function cambiarPestana(nuevoModo) {
   document.getElementById("ayuda-menu").hidden = !(PUEDE_CAPTURAR && modo === "tiempos");
   cerrarMenu();
   for (const clave of Object.keys(datosPorSentido)) dibujarTabla(clave);
+  if (modo === "solicitudes") dibujarSolicitudes();
 }
 document.getElementById("pestana-checadas").addEventListener("click", () => cambiarPestana("checadas"));
 document.getElementById("pestana-tiempos").addEventListener("click", () => cambiarPestana("tiempos"));
+document.getElementById("pestana-solicitudes").addEventListener("click", () => cambiarPestana("solicitudes"));
 
 // ---------- 6) Arrancar ----------
 cambiarPestana(modo); // deja botones, formularios y ayuda como deben estar

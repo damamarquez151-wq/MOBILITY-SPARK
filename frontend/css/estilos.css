@@ -132,7 +132,7 @@ button.principal:hover { background: var(--naranja-claro); }
   box-shadow: var(--sombra);
   overflow-x: auto;   /* si la tabla no cabe, se desliza a los lados */
 }
-.sentido h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: var(--gris-oscuro); }
+.sentido h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: var(--texto); }
 
 /* ===== Formulario "Agregar viaje" ===== */
 .form-viaje {
@@ -238,7 +238,7 @@ tbody tr td.verde    { background: var(--estado-verde); }
 tbody tr.gris td     { background: var(--estado-gris); }
 /* Pendiente de aprobación del jefe: borde punteado */
 td.pendiente,
-tr.pendiente-viaje td:first-child { outline: 2px dashed var(--gris-oscuro); outline-offset: -4px; }
+tr.pendiente-viaje td:first-child { outline: 2px dashed var(--texto-suave); outline-offset: -4px; }
 td.tarde      { color: var(--texto-tarde); }
 td.adelantado { color: var(--texto-adelantado); }
 
@@ -342,3 +342,78 @@ main:has(.tablas:not(.apiladas)) { padding-left: 16px; padding-right: 16px; }
 .tabla-checadas th { padding: 8px 3px; font-size: 11px; letter-spacing: 0; }
 .tabla-checadas td { padding: 0 2px; }
 .tabla-checadas td input { min-width: 44px; padding: 6px 0; }
+
+/* ===== Botones de vista: zoom y modo oscuro ===== */
+.vista { display: flex; align-items: center; gap: 6px; padding-right: 12px; border-right: 1px solid var(--borde); }
+.vista #nivel-zoom { min-width: 40px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+button.chico { padding: 4px 10px; font-size: 13px; }
+
+/* ===== MODO OSCURO: solo cambian los colores "en uso" ===== */
+html[data-tema="oscuro"] {
+  --fondo: #18181B;
+  --tarjeta: #232327;
+  --texto: #ECECEC;
+  --texto-suave: #B4B4B8;
+  --borde: #36363C;
+  --rejilla: #303036;
+  --fila-par: #28282D;
+  --fila-hover: #3A3124;
+  --encabezado: #0F0F11;
+  --sombra: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --texto-tarde: #FF7A7A;
+  --texto-adelantado: #7FB2FF;
+  color-scheme: dark;   /* barras de desplazamiento y controles oscuros */
+}
+html[data-tema="oscuro"] .pestanas { background: #2E2E33; }
+html[data-tema="oscuro"] .pestana:hover { background: rgba(255, 255, 255, 0.06); }
+html[data-tema="oscuro"] th.sub { background: #2A2A2F; }
+html[data-tema="oscuro"] header img { padding: 2px 6px; background: var(--blanco); border-radius: 6px; } /* el logo tiene fondo blanco */
+html[data-tema="oscuro"] td.no-aplica { background: repeating-linear-gradient(45deg, transparent 0 6px, #2C2C31 6px 8px) !important; }
+html[data-tema="oscuro"] .form-viaje input,
+html[data-tema="oscuro"] .form-viaje select,
+html[data-tema="oscuro"] dialog textarea,
+html[data-tema="oscuro"] #form-login input { border-color: #46464D; background: #1C1C20; color: var(--texto); }
+/* Sobre amarillo, verde o gris el texto va oscuro para que se lea */
+html[data-tema="oscuro"] td.amarillo,
+html[data-tema="oscuro"] td.verde,
+html[data-tema="oscuro"] tr.gris td { color: #1F1F1F; }
+/* Con zoom grande, las tablas de Checadas van una arriba de otra para que no se corten */
+html.zoom-grande .tablas { grid-template-columns: minmax(0, 1fr); }
+/* ===== Pestaña Solicitudes ===== */
+.contador {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--naranja);
+  color: var(--negro);
+  font-size: 12px;
+  font-weight: 700;
+}
+.panel-solicitudes { max-width: 760px; }
+.panel-solicitudes h2 { margin: 0 0 12px; font-size: 16px; color: var(--texto); }
+.lista-solicitudes { display: flex; flex-direction: column; gap: 12px; }
+.solicitud {
+  padding: 16px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+.solicitud h3 { margin: 8px 0 4px; font-size: 16px; color: var(--texto); }
+.solicitud .detalle { margin: 0; font-size: 14px; color: var(--texto-suave); }
+.solicitud .motivo { margin: 8px 0 0; font-size: 15px; color: var(--texto); }
+.solicitud .botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.solicitud .espera { margin: 10px 0 0; font-size: 13px; font-style: italic; color: var(--texto-suave); }
+.etiqueta {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1F1F1F;
+}
+.etiqueta.verde { background: var(--estado-verde); }
+.etiqueta.gris  { background: var(--estado-gris); }
+.vacio { font-size: 14px; color: var(--texto-suave); }
