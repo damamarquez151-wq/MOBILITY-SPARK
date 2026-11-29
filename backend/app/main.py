@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from .routers import auth, checadas, informe, ingesta, jornadas, solicitudes
+from .routers import auth, checadas, informe, ingesta, jornadas, pronostico, solicitudes
 
 app = FastAPI(title="Mobility Spark")
 app.include_router(auth.router)
@@ -12,6 +12,7 @@ app.include_router(jornadas.router)
 app.include_router(checadas.router)
 app.include_router(solicitudes.router)
 app.include_router(informe.router)
+app.include_router(pronostico.router)  # nivel 3: IA de pronóstico
 app.include_router(ingesta.router)  # FASE 2 (GPS)
 
 

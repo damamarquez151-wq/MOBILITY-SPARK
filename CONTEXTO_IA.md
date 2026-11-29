@@ -111,7 +111,11 @@ Checadas (Jesús):
   `{jornada_id, sentido_id, sentido, fecha, puntos: [nombres en orden], filas: [{viaje_id, eco, origen, salida, color_viaje: null|"gris", solicitud_pendiente, checadas: {PUNTO: celda | null}}]}`
   donde `celda = {checada_id, hora_programada, hora_real, delta_min, color: null|"amarillo"|"verde", solicitud_pendiente: null | {solicitud_id, tipo}}`. Un punto que no le toca al código del viaje (p. ej. ELEKTRA para H) va como `null`. Filas ordenadas por salida.
 - `POST /api/solicitudes` `{tipo: "verde", checada_id, motivo}` o `{tipo: "gris", viaje_id, motivo}` (monitorista) · `GET /api/solicitudes?jornada_id=&estado=pendiente` (jefe, monitorista) · `PATCH /api/solicitudes/{id}` `{decision: "aprobar"|"rechazar", comentario?}` (solo jefe_servicio).
-- `GET /api/pronostico?jornada_id=` (nivel 3) → `[{viaje_id, eco, punto, delta_pronosticado}]`.
+- `GET /api/pronostico?jornada_id=&sentido_id=` (nivel 3, Jesús; `sentido_id` opcional: sin él, los dos sentidos) → `{jornada_id, generado_a_las, error_promedio_min, pronosticos: [{viaje_id, eco, sentido_id, sentido, salida, checada_id, punto, hora_programada, delta_pronosticado, hora_pronosticada, basado_en}]}`.
+  - Solo viajes EN CURSO: ya salieron o salen en la próxima hora, y les falta algún punto programado de hace menos de 30 min. Se pronostican los puntos sin hora real DESPUÉS del último capturado. Sin origen OTRO.
+  - `basado_en`: `ultima_checada` (ya tiene al menos una hora) o `sin_checadas` (aún no tiene). Con checadas el error promedio es ~2.8 min; sin checadas, ~4.1 min (`error_promedio_min` es el de con checadas).
+  - Es un APOYO: no cambia la tabla, ni colores, ni el informe. Se ve con el mismo acceso que la tabla (403 sin acceso, 404 si no existe la jornada). 503 si falta el modelo.
+  - Modelo: regresión lineal entrenada con `ia/entrenar_pronostico.py` (scikit-learn, solo ahí) con las checadas del 3 al 7 de nov (`ia/datos/checadas_historial.csv`, sin nombres). El backend solo lee `ia/pronostico_coeficientes.json`. Ver `ia/README.md`.
 
 Informe de turno (Jesús). UNO POR TURNO Y POR PERSONA (Damaris, 29 nov):
 - Turnos: mañana 5:00–11:30, tarde 11:30–18:00, noche 18:00–22:30; cámaras mañana 5:30–12:30 y cámaras tarde 12:30–20:00. `GET /api/informe/turnos` → `{turnos: [{clave, nombre, inicio, fin}], actual}` (las de cámaras entran como monitorista, por eso el turno se elige de la lista).
