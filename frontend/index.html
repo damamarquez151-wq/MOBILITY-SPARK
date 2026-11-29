@@ -20,11 +20,17 @@
   </header>
 
   <main>
-    <p id="estado">Cargando datos…</p>
+    <!-- Pestañas, como las hojas del Excel -->
     <div class="barra">
-      <button id="boton-modo" type="button">Ver diferencias</button>
+      <div class="pestanas" role="tablist">
+        <button id="pestana-checadas" class="pestana" type="button" role="tab">Checadas</button>
+        <button id="pestana-tiempos" class="pestana" type="button" role="tab">Tiempos</button>
+      </div>
+      <p id="estado">Cargando datos…</p>
     </div>
+    <p class="ayuda" id="ayuda-menu">Clic derecho sobre los minutos para poner o quitar amarillo, o pedir verde/gris al jefe.</p>
 
+    <div id="tablas" class="tablas">
     <!-- ===== IDA ===== -->
     <section class="sentido">
       <h2 id="titulo-ida"></h2>
@@ -75,7 +81,30 @@
       </form>
       <table id="tabla-regreso"></table>
     </section>
+    </div>
   </main>
+
+  <!-- Menú que sale con clic derecho en una celda -->
+  <div id="menu-celda" class="menu-celda" role="menu" hidden>
+    <button type="button" role="menuitem" data-accion="amarillo">Poner amarillo</button>
+    <button type="button" role="menuitem" data-accion="verde">Pedir verde (tráfico)…</button>
+    <button type="button" role="menuitem" data-accion="gris">Pedir gris para todo el viaje…</button>
+  </div>
+
+  <!-- Ventanita para escribir el motivo del verde o del gris -->
+  <dialog id="dialogo-motivo">
+    <form method="dialog">
+      <h3 id="dialogo-titulo">Pedir verde</h3>
+      <p id="dialogo-detalle"></p>
+      <label>Motivo (lo verá el jefe de servicio)
+        <textarea name="motivo" rows="3" maxlength="300" required></textarea>
+      </label>
+      <div class="dialogo-botones">
+        <button value="cancelar" formnovalidate>Cancelar</button>
+        <button value="enviar" class="principal">Enviar al jefe</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="js/sesion.js"></script>
   <script src="js/checadas.js"></script>

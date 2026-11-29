@@ -37,10 +37,11 @@ const SENTIDOS = {
   },
 };
 
-// Qué se ve en las celdas:
-//   "horas"       = la hora real, y se puede CAPTURAR (como la hoja CHECADAS del Excel)
-//   "diferencias" = minutos tarde (+) o adelantado (−), solo lectura (como la hoja TIEMPOS)
-let modo = "horas";
+// Qué pestaña se ve (como las hojas del Excel de Damaris):
+//   "checadas" = solo para LLENAR la hora real. Sin colores ni cálculos.
+//   "tiempos"  = hora programada + minutos de más, con colores. Es la que revisa el jefe.
+// La monitorista empieza en Checadas; el jefe y el admin, en Tiempos.
+let modo = PUEDE_CAPTURAR ? "checadas" : "tiempos";
 
 // Los datos de cada tabla, guardados para redibujar sin volver a pedirlos.
 // Queda así: { ida: {…datos…}, regreso: {…datos…} }
@@ -157,28 +158,24 @@ function bajarAlSiguiente(entrada) {
 
 // ---------- 3) Dibujar ----------
 
-// Arma la tabla de un sentido ("ida" o "regreso").
+// Arma la tabla de un sentido ("ida" o "regreso") según la pestaña activa.
 function dibujarTabla(clave) {
   const datos = datosPorSentido[clave];
   document.getElementById("titulo-" + clave).textContent = datos.sentido;
 
   const tabla = document.getElementById("tabla-" + clave);
   tabla.innerHTML = "";
+  tabla.className = (modo === "tiempos") ? "tabla-tiempos" : "tabla-checadas";
 
-  // Encabezado
-  const encabezado = tabla.createTHead().insertRow();
-  for (const nombre of ["ECO", "ORIGEN", "SALIDA", ...datos.puntos]) {
-    const celda = document.createElement("th");
-    celda.textContent = nombre;
-    encabezado.appendChild(celda);
-  }
+  dibujarEncabezado(tabla, datos);
 
-  // Cuerpo
   const cuerpo = tabla.createTBody();
   for (const fila of datos.filas) {
     const tr = cuerpo.insertRow();
-    if (fila.color_viaje === "gris") tr.classList.add("gris");
-    if (fila.solicitud_pendiente) tr.classList.add("pendiente-viaje");
+    if (modo === "tiempos") {
+      if (fila.color_viaje === "gris") tr.classList.add("gris");
+      if (fila.solicitud_pendiente) tr.classList.add("pendiente-viaje");
+    }
 
     tr.insertCell().textContent = fila.eco;
     tr.insertCell().textContent = fila.origen;
@@ -186,39 +183,195 @@ function dibujarTabla(clave) {
 
     for (const punto of datos.puntos) {
       const checada = fila.checadas[punto];
-      const celda = tr.insertCell();
-      if (!checada) continue; // este origen no pasa por este punto
-
-      if (modo === "horas" && !PUEDE_CAPTURAR) {
-        // Jefe o admin: solo ven la hora, sin cajita para escribir
-        celda.textContent = checada.hora_real ?? "";
-      } else if (modo === "horas") {
-        // Una cajita para escribir la hora dentro de la celda
-        const entrada = document.createElement("input");
-        entrada.type = "text";
-        entrada.inputMode = "numeric";        // en celular abre el teclado de números
-        entrada.maxLength = 5;
-        entrada.value = checada.hora_real ?? "";
-        entrada.placeholder = checada.hora_programada ?? ""; // la programada, en gris clarito
-        entrada.setAttribute("aria-label", "Hora real eco " + fila.eco + " en " + punto);
-        entrada.addEventListener("change", () => capturarHora(entrada, checada, celda));
-        entrada.addEventListener("keydown", (evento) => {
-          if (evento.key === "Enter") {
-            evento.preventDefault();
-            bajarAlSiguiente(entrada);
-          }
-        });
-        celda.appendChild(entrada);
+      if (modo === "checadas") {
+        dibujarCeldaChecadas(tr, fila, punto, checada);
       } else {
-        celda.textContent = textoDiferencia(checada.delta_min);
-        if (checada.delta_min > 0) celda.classList.add("tarde");
-        if (checada.delta_min < 0) celda.classList.add("adelantado");
+        dibujarCeldasTiempos(tr, clave, fila, punto, checada);
       }
-
-      if (COLORES_VALIDOS.includes(checada.color)) celda.classList.add(checada.color);
-      if (checada.solicitud_pendiente) celda.classList.add("pendiente");
-      celda.title = textoDetalle(checada);
     }
+  }
+}
+
+// Encabezado. En Tiempos lleva dos renglones: el punto arriba y "Prog. | Min." abajo.
+function dibujarEncabezado(tabla, datos) {
+  const thead = tabla.createTHead();
+  const renglon1 = thead.insertRow();
+  for (const nombre of ["ECO", "ORIGEN", "SALIDA"]) {
+    const th = document.createElement("th");
+    th.textContent = nombre;
+    if (modo === "tiempos") th.rowSpan = 2; // ocupa los dos renglones
+    renglon1.appendChild(th);
+  }
+  for (const punto of datos.puntos) {
+    const th = document.createElement("th");
+    th.textContent = punto;
+    if (modo === "tiempos") th.colSpan = 2; // ocupa dos columnas: Prog. y Min.
+    renglon1.appendChild(th);
+  }
+  if (modo === "tiempos") {
+    const renglon2 = thead.insertRow();
+    for (const punto of datos.puntos) {
+      for (const texto of ["Prog.", "Min."]) {
+        const th = document.createElement("th");
+        th.textContent = texto;
+        th.className = "sub";
+        renglon2.appendChild(th);
+      }
+    }
+  }
+}
+
+// CHECADAS: una celda por punto, solo para llenar la hora real.
+function dibujarCeldaChecadas(tr, fila, punto, checada) {
+  const celda = tr.insertCell();
+  if (!checada) {
+    celda.className = "no-aplica"; // este origen no pasa por este punto
+    return;
+  }
+  if (!PUEDE_CAPTURAR) {
+    celda.textContent = checada.hora_real ?? "";
+    return;
+  }
+  const entrada = document.createElement("input");
+  entrada.type = "text";
+  entrada.inputMode = "numeric";        // en celular abre el teclado de números
+  entrada.maxLength = 5;
+  entrada.value = checada.hora_real ?? "";
+  entrada.setAttribute("aria-label", "Hora real eco " + fila.eco + " en " + punto);
+  entrada.addEventListener("change", () => capturarHora(entrada, checada, celda));
+  entrada.addEventListener("keydown", (evento) => {
+    if (evento.key === "Enter") {
+      evento.preventDefault();
+      bajarAlSiguiente(entrada);
+    }
+  });
+  celda.appendChild(entrada);
+}
+
+// TIEMPOS: dos celdas por punto: la hora programada y los minutos de más (con colores).
+function dibujarCeldasTiempos(tr, clave, fila, punto, checada) {
+  const celdaProg = tr.insertCell();
+  const celdaMin = tr.insertCell();
+  celdaProg.className = "prog";
+  celdaMin.className = "min";
+  if (!checada) {
+    celdaProg.classList.add("no-aplica");
+    celdaMin.classList.add("no-aplica");
+    return;
+  }
+
+  celdaProg.textContent = checada.hora_programada ?? "";
+  celdaMin.textContent = textoDiferencia(checada.delta_min);
+  if (checada.delta_min > 0) celdaMin.classList.add("tarde");
+  if (checada.delta_min < 0) celdaMin.classList.add("adelantado");
+  if (COLORES_VALIDOS.includes(checada.color)) celdaMin.classList.add(checada.color);
+  if (checada.solicitud_pendiente) celdaMin.classList.add("pendiente");
+  celdaProg.title = textoDetalle(checada);
+  celdaMin.title = textoDetalle(checada);
+
+  // Clic derecho sobre los minutos: amarillo / verde / gris (solo la monitorista)
+  if (PUEDE_CAPTURAR) {
+    celdaMin.addEventListener("contextmenu", (evento) =>
+      abrirMenu(evento, celdaMin, { clave, fila, punto, checada }));
+  }
+}
+
+// ---------- 3b) Menú de la celda (clic derecho) ----------
+
+// Recuerda en qué celda se abrió el menú: {clave, fila, punto, checada}
+let celdaDelMenu = null;
+
+function abrirMenu(evento, celda, datosCelda) {
+  evento.preventDefault(); // que no salga el menú normal del navegador
+  celdaDelMenu = datosCelda;
+  const { fila, checada } = datosCelda;
+  const menu = document.getElementById("menu-celda");
+
+  // Cada opción se apaga cuando no tiene sentido
+  const botonAmarillo = menu.querySelector('[data-accion="amarillo"]');
+  botonAmarillo.textContent = (checada.color === "amarillo") ? "Quitar amarillo" : "Poner amarillo";
+  botonAmarillo.disabled = checada.color === "verde" || fila.color_viaje === "gris";
+  menu.querySelector('[data-accion="verde"]').disabled =
+    !checada.hora_real || checada.color === "verde" || Boolean(checada.solicitud_pendiente);
+  menu.querySelector('[data-accion="gris"]').disabled =
+    fila.color_viaje === "gris" || Boolean(fila.solicitud_pendiente);
+
+  // El menú aparece debajo de la celda; si no cabe abajo, arriba.
+  menu.hidden = false; // primero se muestra para poder medirlo
+  const rect = celda.getBoundingClientRect();
+  const alto = menu.offsetHeight;
+  const ancho = menu.offsetWidth;
+  const cabeAbajo = rect.bottom + alto + 8 <= window.innerHeight;
+  menu.style.top = (cabeAbajo ? rect.bottom + 4 : rect.top - alto - 4) + "px";
+  menu.style.left = Math.min(rect.left, window.innerWidth - ancho - 8) + "px";
+  const primero = menu.querySelector("button:not(:disabled)");
+  if (primero) primero.focus();
+}
+
+function cerrarMenu() {
+  document.getElementById("menu-celda").hidden = true;
+}
+
+// Se cierra con clic afuera, con Escape o al mover la página
+document.addEventListener("click", (evento) => {
+  if (!evento.target.closest("#menu-celda")) cerrarMenu();
+});
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape") cerrarMenu();
+});
+window.addEventListener("scroll", cerrarMenu);
+
+// Qué hace cada opción del menú
+document.getElementById("menu-celda").addEventListener("click", (evento) => {
+  const boton = evento.target.closest("button[data-accion]");
+  if (!boton || !celdaDelMenu) return;
+  const { clave, fila, punto, checada } = celdaDelMenu;
+  cerrarMenu();
+  if (boton.dataset.accion === "amarillo") {
+    cambiarAmarillo(checada);
+    dibujarTabla(clave);
+  } else {
+    pedirMotivo(boton.dataset.accion, clave, fila, punto, checada);
+  }
+});
+
+// HOY: solo en pantalla. MAÑANA: PATCH /api/checadas/{id}/color
+//   {color_manual: "amarillo"} para poner, {color_manual: "sin_color"} para quitar.
+function cambiarAmarillo(checada) {
+  checada.color = (checada.color === "amarillo") ? null : "amarillo";
+}
+
+// Abre la ventanita para escribir el motivo del verde o del gris.
+function pedirMotivo(tipo, clave, fila, punto, checada) {
+  const dialogo = document.getElementById("dialogo-motivo");
+  const motivo = dialogo.querySelector("textarea");
+  if (tipo === "verde") {
+    dialogo.querySelector("#dialogo-titulo").textContent = "Pedir verde (tráfico)";
+    dialogo.querySelector("#dialogo-detalle").textContent =
+      "Eco " + fila.eco + " en " + punto + " · " + textoDetalle(checada);
+  } else {
+    dialogo.querySelector("#dialogo-titulo").textContent = "Pedir gris (descompuesta o corrida perdida)";
+    dialogo.querySelector("#dialogo-detalle").textContent =
+      "Eco " + fila.eco + " · salida " + fila.salida + " · todo el viaje";
+  }
+  motivo.value = "";
+  dialogo.returnValue = ""; // borra la respuesta de la vez anterior
+  dialogo.onclose = () => {
+    if (dialogo.returnValue !== "enviar") return; // canceló
+    enviarSolicitud(tipo, fila, checada, motivo.value.trim());
+    dibujarTabla(clave);
+  };
+  dialogo.showModal();
+}
+
+// HOY: solo marca "pendiente" en pantalla (borde punteado).
+// MAÑANA: POST /api/solicitudes {tipo: "verde", checada_id, motivo} o {tipo: "gris", viaje_id, motivo}
+function enviarSolicitud(tipo, fila, checada, motivo) {
+  const solicitud = { solicitud_id: Date.now(), tipo: tipo, motivo: motivo };
+  if (tipo === "verde") {
+    checada.solicitud_pendiente = solicitud;
+  } else {
+    fila.solicitud_pendiente = solicitud;
   }
 }
 
@@ -295,7 +448,6 @@ function agregarViaje(evento, clave) {
 // Cada formulario ("form-ida", "form-regreso") usa la misma función con su clave.
 for (const clave of Object.keys(SENTIDOS)) {
   const formulario = document.getElementById("form-" + clave);
-  formulario.hidden = !PUEDE_CAPTURAR; // el jefe no agrega viajes
   formulario.addEventListener("submit", (evento) => agregarViaje(evento, clave));
   // Al volver a escribir en el formulario, se borra el aviso anterior.
   formulario.addEventListener("input", () => {
@@ -303,13 +455,27 @@ for (const clave of Object.keys(SENTIDOS)) {
   });
 }
 
-// El botón cambia entre "horas" y "diferencias" y redibuja las dos tablas.
-document.getElementById("boton-modo").addEventListener("click", () => {
-  modo = (modo === "horas") ? "diferencias" : "horas";
-  document.getElementById("boton-modo").textContent =
-    (modo === "horas") ? "Ver diferencias" : "Ver horas";
+// Pestañas Checadas / Tiempos.
+function cambiarPestana(nuevoModo) {
+  modo = nuevoModo;
+  for (const nombre of ["checadas", "tiempos"]) {
+    const pestana = document.getElementById("pestana-" + nombre);
+    pestana.classList.toggle("activa", nombre === modo);
+    pestana.setAttribute("aria-selected", String(nombre === modo));
+  }
+  // Checadas: las dos tablas lado a lado. Tiempos: una arriba de otra (son más anchas).
+  document.getElementById("tablas").classList.toggle("apiladas", modo === "tiempos");
+  // Formularios solo en Checadas; la ayuda del clic derecho solo en Tiempos.
+  for (const clave of Object.keys(SENTIDOS)) {
+    document.getElementById("form-" + clave).hidden = !(PUEDE_CAPTURAR && modo === "checadas");
+  }
+  document.getElementById("ayuda-menu").hidden = !(PUEDE_CAPTURAR && modo === "tiempos");
+  cerrarMenu();
   for (const clave of Object.keys(datosPorSentido)) dibujarTabla(clave);
-});
+}
+document.getElementById("pestana-checadas").addEventListener("click", () => cambiarPestana("checadas"));
+document.getElementById("pestana-tiempos").addEventListener("click", () => cambiarPestana("tiempos"));
 
 // ---------- 6) Arrancar ----------
+cambiarPestana(modo); // deja botones, formularios y ayuda como deben estar
 if (sesion) cargarTodo();
