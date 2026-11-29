@@ -44,7 +44,7 @@ def base(bd):
     with Session(bd) as s:
         usuarios = {
             clave: Usuario(nombre=clave, rol=rol, hash_password="x")
-            for clave, rol in (("moni", "monitorista"), ("jefe", "jefe_servicio"),
+            for clave, rol in (("moni", "monitorista"), ("moni2", "monitorista"), ("jefe", "jefe_servicio"),
                                ("jefe2", "jefe_servicio"), ("admin", "admin"))
         }
         s.add_all(usuarios.values())

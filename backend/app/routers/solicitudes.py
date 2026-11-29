@@ -7,7 +7,6 @@ PATCH /api/solicitudes/{id}  el jefe de servicio aprueba o rechaza, con un comen
 Mientras está pendiente, la tabla (GET /api/checadas) marca la celda o la fila con
 `solicitud_pendiente`; al aprobarse, la celda sale verde o la fila gris (`color_viaje`).
 """
-from datetime import datetime
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -17,8 +16,9 @@ from sqlalchemy.orm import Session
 
 from ..db import obtener_sesion
 from ..models import Checada, Jornada, Parada, Sentido, SolicitudColor, Unidad, Usuario, Viaje
-from ..motor.calculo import ZONA, texto_hora
+from ..motor.calculo import texto_hora
 from ..motor.tabla import a_local
+from .. import seguridad
 from ..seguridad import usuario_actual
 from .checadas import _campo, _exigir_rol, _jornada
 
@@ -102,7 +102,7 @@ def pedir(datos: SolicitudNueva, sesion: Session = Depends(obtener_sesion), usua
     solicitud = SolicitudColor(
         tipo=datos.tipo, checada_id=datos.checada_id if datos.tipo == "verde" else None,
         viaje_id=viaje.id if datos.tipo == "gris" else None, motivo=motivo, estado="pendiente",
-        pedida_por=_campo(usuario, "id"), pedida_en=datetime.now(ZONA),
+        pedida_por=_campo(usuario, "id"), pedida_en=seguridad.ahora(),
     )
     sesion.add(solicitud)
     sesion.commit()
@@ -139,7 +139,7 @@ def resolver(solicitud_id: int, datos: Decision, sesion: Session = Depends(obten
         raise HTTPException(status_code=409, detail=f"Esa solicitud ya fue {solicitud.estado}")
     solicitud.estado = "aprobada" if datos.decision == "aprobar" else "rechazada"
     solicitud.resuelta_por = _campo(usuario, "id")
-    solicitud.resuelta_en = datetime.now(ZONA)
+    solicitud.resuelta_en = seguridad.ahora()
     solicitud.comentario_jefe = (datos.comentario or "").strip() or None
     sesion.commit()
     return _item(sesion, solicitud)

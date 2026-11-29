@@ -9,7 +9,6 @@ GET    /api/checadas            la tabla de un sentido (forma de frontend/demo/c
 
 El cálculo vive en motor/calculo.py y el armado del JSON en motor/tabla.py.
 """
-from datetime import datetime
 from typing import Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -20,10 +19,11 @@ from sqlalchemy.orm import Session
 from ..db import obtener_sesion
 from ..models import Checada, Jornada, Parada, Sentido, SolicitudColor, TiempoProgramado, Unidad, Viaje
 from ..motor.calculo import (
-    OTRO, ZONA, DatoInvalido, Tiempo, delta_min, en_jornada, horas_programadas, leer_hora, minutos_por_parada,
+    OTRO, DatoInvalido, Tiempo, delta_min, en_jornada, horas_programadas, leer_hora, minutos_por_parada,
     normalizar_origen,
 )
 from ..motor.tabla import DatoCelda, a_local, celda_json, fila_json, recalcular_amarillos
+from .. import seguridad
 from ..seguridad import puede_ver_jornada, usuario_actual
 
 router = APIRouter(tags=["checadas"])
@@ -302,7 +302,7 @@ def capturar_hora(checada_id: int, datos: HoraReal, sesion: Session = Depends(ob
     checada.hora_real = hora
     checada.delta_min = delta_min(hora, a_local(checada.hora_programada))
     checada.capturada_por = _campo(usuario, "id")
-    checada.capturada_en = datetime.now(ZONA)
+    checada.capturada_en = seguridad.ahora()
     sesion.flush()
     parada = sesion.get(Parada, checada.parada_id)
     cambiadas = _recalcular_punto(sesion, jornada.id, parada.id, parada.nombre)
@@ -321,6 +321,8 @@ def cambiar_color(checada_id: int, datos: ColorManual, sesion: Session = Depends
         raise HTTPException(status_code=404, detail="No existe esa checada")
     _jornada(sesion, sesion.get(Viaje, checada.viaje_id).jornada_id, usuario, para_capturar=True)
     checada.color_manual = datos.color_manual
+    checada.color_manual_por = _campo(usuario, "id")  # quién lo puso o quitó, y cuándo (informe de turno)
+    checada.color_manual_en = seguridad.ahora()
     sesion.commit()
     return _celdas(sesion, [checada.id])[0]
 
