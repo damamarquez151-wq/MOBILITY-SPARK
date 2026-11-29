@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mobility Spark · Checadas</title>
   <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/preferencias.js"></script>
 </head>
 <body>
   <header>
@@ -14,6 +15,12 @@
       <p>Ruta 04 · Huixquilucan ↔ Toreo</p>
     </div>
     <div class="usuario">
+      <div class="vista" aria-label="Tamaño y colores de la pantalla">
+        <button id="boton-zoom-menos" class="chico" type="button" aria-label="Hacer más chico">A−</button>
+        <span id="nivel-zoom">100%</span>
+        <button id="boton-zoom-mas" class="chico" type="button" aria-label="Hacer más grande">A+</button>
+        <button id="boton-tema" class="chico" type="button">Modo oscuro</button>
+      </div>
       <span id="nombre-usuario"></span>
       <button id="boton-salir" type="button">Salir</button>
     </div>
