@@ -2,79 +2,18 @@
 
 Simulan a la monitorista: abre el día, agrega viajes, escribe horas (1432) y ve la tabla.
 """
-from datetime import date
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 
 from backend.app.db import obtener_sesion
 from backend.app.main import app
-from backend.app.models import Base, Jornada, Sentido, SolicitudColor, Unidad, Usuario
-from backend.app.routers import checadas as rc
-from scripts.cargar_datos import cargar
+from backend.app.models import Jornada, SolicitudColor, Unidad
+from backend.tests.conftest import nuevo_viaje as viaje, poner_hora as hora
 
-HOY = date(2026, 11, 30)
-
-
-@pytest.fixture
-def motor():
-    motor = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
-    Base.metadata.create_all(motor)
-    with motor.begin() as con:
-        cargar(con)  # paradas, tiempos y unidades reales de datos/
-    return motor
-
-
-@pytest.fixture
-def base(motor):
-    """Usuarios, jornada abierta de hoy e ids de los sentidos."""
-    with Session(motor) as s:
-        moni = Usuario(nombre="damaris", rol="monitorista", hash_password="x")
-        jefe = Usuario(nombre="jefe1", rol="jefe_servicio", hash_password="x")
-        s.add_all([moni, jefe])
-        s.flush()
-        jornada = Jornada(fecha_operacion=HOY, estado="abierta", creada_por=moni.id)
-        s.add(jornada)
-        s.commit()
-        sentidos = {x.nombre: x.id for x in s.scalars(select(Sentido))}
-        return {
-            "moni": {"id": moni.id, "nombre": "damaris", "rol": "monitorista"},
-            "jefe": {"id": jefe.id, "nombre": "jefe1", "rol": "jefe_servicio"},
-            "jornada": jornada.id,
-            "ida": sentidos["Huixquilucan→Toreo"],
-            "regreso": sentidos["Toreo→Huixquilucan"],
-        }
-
-
-@pytest.fixture
-def como(motor, base):
-    """como('moni') o como('jefe'): un cliente con ese usuario ya identificado."""
-    def sesion():
-        with Session(motor) as s:
-            yield s
-
-    app.dependency_overrides[obtener_sesion] = sesion
-
-    def cliente(quien="moni"):
-        app.dependency_overrides[rc.usuario_actual] = lambda: base[quien]
-        return TestClient(app)
-
-    yield cliente
-    app.dependency_overrides.clear()
-
-
-def viaje(c, base, salida, sentido="ida", eco="39", origen=None):
-    cuerpo = {"jornada_id": base["jornada"], "sentido_id": base[sentido], "eco": eco, "salida": salida}
-    if origen is not None:
-        cuerpo["origen"] = origen
-    return c.post("/api/viajes", json=cuerpo)
-
-
-def hora(c, checada_id, valor):
-    return c.patch(f"/api/checadas/{checada_id}", json={"hora_real": valor})
+# Los fixtures bd, base y como están en conftest.py (base en memoria, usuarios, jornada de hoy y reloj a las 15:00).
 
 
 # ---------- Agregar viaje ----------
@@ -109,9 +48,9 @@ def test_origen_otro_sin_hora_programada(como, base):
     assert all(c is not None and c["hora_programada"] is None for c in checadas.values())
 
 
-def test_eco_nuevo_se_da_de_alta_como_camion(como, base, motor):
+def test_eco_nuevo_se_da_de_alta_como_camion(como, base, bd):
     assert viaje(como(), base, "15:40", eco="999").status_code == 201
-    with Session(motor) as s:
+    with Session(bd) as s:
         assert s.scalars(select(Unidad).where(Unidad.eco == "999")).one().tipo == "camion"
 
 
@@ -216,11 +155,11 @@ def test_tabla_con_la_forma_del_demo_y_ordenada_por_salida(como, base):
     assert set(t["filas"][0]) == {"viaje_id", "eco", "origen", "salida", "color_viaje", "solicitud_pendiente", "checadas"}
 
 
-def test_tabla_muestra_verde_aprobado_y_solicitudes_pendientes(como, base, motor):
+def test_tabla_muestra_verde_aprobado_y_solicitudes_pendientes(como, base, bd):
     c = como()
     fila = viaje(c, base, "15:40").json()
     elektra, edayo = fila["checadas"]["ELEKTRA"]["checada_id"], fila["checadas"]["EDAYO"]["checada_id"]
-    with Session(motor) as s:
+    with Session(bd) as s:
         s.add_all([
             SolicitudColor(tipo="verde", checada_id=elektra, motivo="choque", estado="aprobada", pedida_por=base["moni"]["id"]),
             SolicitudColor(tipo="verde", checada_id=edayo, motivo="tráfico", estado="pendiente", pedida_por=base["moni"]["id"]),
@@ -264,25 +203,29 @@ def test_borrar_viaje(como, base):
 # ---------- Permisos y día cerrado ----------
 
 def test_el_jefe_ve_pero_no_captura(como, base):
+    tabla = {"jornada_id": base["jornada"], "sentido_id": base["ida"]}
     jefe = como("jefe")
     assert viaje(jefe, base, "15:40").status_code == 403
-    assert jefe.get("/api/checadas", params={"jornada_id": base["jornada"], "sentido_id": base["ida"]}).status_code == 200
+    assert jefe.get("/api/checadas", params=tabla).status_code == 200
+    assert como("jefe2").get("/api/checadas", params=tabla).status_code == 403  # no lo autorizaron hoy
+    assert como("admin").get("/api/checadas", params=tabla).status_code == 200
 
 
-def test_dia_cerrado_no_deja_capturar(como, base, motor):
+def test_dia_cerrado_no_deja_capturar(como, base, bd):
     c = como()
     elektra = viaje(c, base, "15:40").json()["checadas"]["ELEKTRA"]["checada_id"]
-    with Session(motor) as s:
+    with Session(bd) as s:
         s.get(Jornada, base["jornada"]).estado = "cerrada"
         s.commit()
-    assert viaje(c, base, "15:50").status_code == 409
+    assert viaje(c, base, "15:50").status_code == 409  # mensaje claro: día cerrado
     assert hora(c, elektra, "1550").status_code == 409
-    assert c.get("/api/checadas", params={"jornada_id": base["jornada"], "sentido_id": base["ida"]}).status_code == 200
+    tabla = {"jornada_id": base["jornada"], "sentido_id": base["ida"]}
+    assert como("admin").get("/api/checadas", params=tabla).status_code == 200  # el admin ve el historial
 
 
-def test_sin_login_responde_401(motor, base):
+def test_sin_login_responde_401(bd, base):
     def sesion():
-        with Session(motor) as s:
+        with Session(bd) as s:
             yield s
 
     app.dependency_overrides[obtener_sesion] = sesion

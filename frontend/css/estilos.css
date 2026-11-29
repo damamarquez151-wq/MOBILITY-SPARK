@@ -1,0 +1,419 @@
+/* =====================================================================
+   Mobility Spark · Estilos
+   ===================================================================== */
+
+/* ===== Paleta de Mobility Spark ===== */
+:root {
+  --naranja: #FFAE3B;
+  --naranja-claro: #FFC97F;
+  --durazno: #FFDBA9;
+  --cobre: #CC8653;
+  --blanco: #FFFFFF;
+  --gris: #888888;
+  --gris-oscuro: #464646;
+  --negro: #000000;
+
+  /* Colores "en uso". El modo oscuro solo cambiará estos. */
+  --fondo: #F6F4F1;          /* gris cálido muy claro: descansa la vista */
+  --tarjeta: var(--blanco);
+  --texto: #1F1F1F;
+  --texto-suave: #5C5C5C;
+  --borde: #E3E0DC;
+  --rejilla: #E9E6E2;        /* líneas de la tabla */
+  --fila-par: #FBF8F4;
+  --fila-hover: #FFF1DD;
+  --encabezado: var(--gris-oscuro);
+  --sombra: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
+
+  /* Colores de estado (los del Excel, NO los de la marca) */
+  --estado-amarillo: #FFF34D;
+  --estado-verde: #92D050;
+  --estado-gris: #BFBFBF;
+  --texto-tarde: #C00000;
+  --texto-adelantado: #1F5FA8;
+}
+
+/* ===== Página ===== */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+[hidden] { display: none !important; }   /* "hidden" siempre gana */
+
+/* ===== Encabezado ===== */
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 24px;
+  background: var(--tarjeta);
+  border-bottom: 3px solid var(--naranja);
+  box-shadow: var(--sombra);
+}
+header img { height: 48px; }
+header h1 { margin: 0; font-size: 20px; font-weight: 700; color: var(--cobre); }
+header p  { margin: 2px 0 0; font-size: 13px; color: var(--texto-suave); }
+header .usuario {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+
+main { padding: 20px 24px 32px; }
+
+/* ===== Botones ===== */
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 7px 16px;
+  border: 1px solid var(--cobre);
+  border-radius: 8px;
+  background: var(--tarjeta);
+  color: var(--cobre);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+button:hover { background: var(--fila-hover); }
+button:focus-visible { outline: 2px solid var(--naranja); outline-offset: 2px; }
+button.principal { background: var(--naranja); border-color: var(--naranja); color: var(--negro); }
+button.principal:hover { background: var(--naranja-claro); }
+
+/* ===== Barra: pestañas + estado ===== */
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.pestanas {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  background: #ECE8E3;
+  border-radius: 10px;
+}
+.pestana {
+  padding: 8px 22px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto-suave);
+}
+.pestana:hover { background: rgba(255, 255, 255, 0.6); }
+.pestana.activa { background: var(--tarjeta); color: var(--cobre); box-shadow: var(--sombra); }
+#estado { margin: 0; font-size: 14px; color: var(--texto-suave); }
+.ayuda { margin: 0 0 12px; font-size: 13px; color: var(--texto-suave); }
+
+/* ===== Las dos tablas: lado a lado en Checadas, una arriba de otra en Tiempos ===== */
+.tablas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.tablas.apiladas { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1100px) {
+  .tablas { grid-template-columns: minmax(0, 1fr); }  /* pantalla chica: una arriba de otra */
+}
+
+/* Cada sentido es una "tarjeta" blanca */
+.sentido {
+  padding: 16px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+  overflow-x: auto;   /* si la tabla no cabe, se desliza a los lados */
+}
+.sentido h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: var(--texto); }
+
+/* ===== Formulario "Agregar viaje" ===== */
+.form-viaje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+.form-viaje label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+.form-viaje input,
+.form-viaje select {
+  font: inherit;
+  font-size: 15px;
+  padding: 6px 8px;
+  border: 1px solid #CFCAC4;
+  border-radius: 6px;
+  background: var(--tarjeta);
+  color: var(--texto);
+}
+.form-viaje input:focus,
+.form-viaje select:focus { outline: 2px solid var(--naranja); border-color: var(--naranja); }
+.mensaje { font-size: 13px; color: var(--texto-suave); align-self: center; }
+
+/* ===== Tabla tipo Excel ===== */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;   /* todos los números del mismo ancho */
+}
+th {
+  position: sticky; top: 0;             /* el encabezado se queda fijo al bajar */
+  padding: 8px 6px;
+  background: var(--encabezado);
+  color: var(--blanco);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border-bottom: 3px solid var(--naranja);
+}
+thead tr:first-child th:first-child { border-top-left-radius: 8px; }
+thead tr:first-child th:last-child  { border-top-right-radius: 8px; }
+th.sub {
+  top: 33px;
+  padding: 4px 6px;
+  background: #5E5E5E;
+  font-size: 11px;
+  font-weight: 500;
+  border-bottom: 3px solid var(--naranja);
+}
+td {
+  height: 36px;
+  padding: 0 6px;
+  text-align: center;
+  color: var(--texto);
+  border-bottom: 1px solid var(--rejilla);
+  border-right: 1px solid var(--rejilla);
+  white-space: nowrap;
+}
+td:first-child { font-weight: 700; border-left: 1px solid var(--rejilla); }
+tbody tr:nth-child(even) td { background: var(--fila-par); }
+tbody tr:hover td { background: var(--fila-hover); }
+td.no-aplica { background: repeating-linear-gradient(45deg, transparent 0 6px, #F0EDE9 6px 8px) !important; }
+
+/* Tiempos: la hora programada más tenue, los minutos al lado */
+td.prog { color: var(--texto-suave); font-size: 14px; border-right: none; }
+td.min  { font-weight: 600; min-width: 44px; }
+
+/* ===== Captura: la cajita dentro de cada celda (pestaña Checadas) ===== */
+td input {
+  width: 100%;
+  min-width: 52px;
+  padding: 6px 2px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-size: 15px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+td input:focus {
+  outline: 2px solid var(--naranja);
+  background: var(--tarjeta);
+}
+td.error { box-shadow: inset 0 0 0 2px var(--texto-tarde); }
+td.error input { color: var(--texto-tarde); }
+
+/* ===== Colores de estado (pestaña Tiempos) ===== */
+tbody tr td.amarillo { background: var(--estado-amarillo); }
+tbody tr td.verde    { background: var(--estado-verde); }
+tbody tr.gris td     { background: var(--estado-gris); }
+/* Pendiente de aprobación del jefe: borde punteado */
+td.pendiente,
+tr.pendiente-viaje td:first-child { outline: 2px dashed var(--texto-suave); outline-offset: -4px; }
+td.tarde      { color: var(--texto-tarde); }
+td.adelantado { color: var(--texto-adelantado); }
+
+/* ===== Menú de la celda (clic derecho) ===== */
+.menu-celda {
+  position: fixed;
+  z-index: 10;
+  min-width: 240px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+.menu-celda button {
+  padding: 9px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--texto);
+  font-weight: 400;
+  text-align: left;
+}
+.menu-celda button:hover:not(:disabled),
+.menu-celda button:focus-visible { background: var(--fila-hover); outline: none; }
+.menu-celda button:disabled { color: #AAAAAA; cursor: not-allowed; }
+
+/* ===== Ventanita del motivo ===== */
+dialog {
+  width: min(420px, 90vw);
+  padding: 24px;
+  border: none;
+  border-top: 4px solid var(--naranja);
+  border-radius: 12px;
+  background: var(--tarjeta);
+  color: var(--texto);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog h3 { margin: 0 0 4px; color: var(--cobre); }
+dialog p { margin: 0 0 12px; font-size: 14px; color: var(--texto-suave); }
+dialog label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texto-suave); }
+dialog textarea {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid #CFCAC4;
+  border-radius: 6px;
+  resize: vertical;
+}
+dialog textarea:focus { outline: 2px solid var(--naranja); }
+.dialogo-botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* ===== Pantalla de inicio de sesión ===== */
+.pagina-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.caja-login {
+  width: 340px;
+  padding: 32px;
+  background: var(--tarjeta);
+  border-top: 4px solid var(--naranja);
+  border-radius: 14px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.caja-login img { height: 72px; }
+.caja-login h1 { margin: 8px 0; font-size: 20px; color: var(--cobre); }
+#form-login { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+#form-login label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+#form-login input {
+  font: inherit;
+  padding: 9px 10px;
+  border: 1px solid #CFCAC4;
+  border-radius: 8px;
+}
+#form-login input:focus { outline: 2px solid var(--naranja); border-color: var(--naranja); }
+#form-login button { padding: 10px; border: none; background: var(--naranja); color: var(--negro); }
+#form-login button:hover { background: var(--naranja-claro); }
+#form-login button:disabled { opacity: 0.6; cursor: wait; }
+.mensaje-error { margin: 0; min-height: 1.2em; font-size: 14px; color: var(--texto-tarde); text-align: center; }
+
+/* ===== Checadas: más compacta, para que las dos tablas quepan lado a lado ===== */
+main:has(.tablas:not(.apiladas)) { padding-left: 16px; padding-right: 16px; }
+.tablas:not(.apiladas) { gap: 12px; }
+.tablas:not(.apiladas) .sentido { padding: 12px; }
+.tabla-checadas th { padding: 8px 3px; font-size: 11px; letter-spacing: 0; }
+.tabla-checadas td { padding: 0 2px; }
+.tabla-checadas td input { min-width: 44px; padding: 6px 0; }
+
+/* ===== Botones de vista: zoom y modo oscuro ===== */
+.vista { display: flex; align-items: center; gap: 6px; padding-right: 12px; border-right: 1px solid var(--borde); }
+.vista #nivel-zoom { min-width: 40px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+button.chico { padding: 4px 10px; font-size: 13px; }
+
+/* ===== MODO OSCURO: solo cambian los colores "en uso" ===== */
+html[data-tema="oscuro"] {
+  --fondo: #18181B;
+  --tarjeta: #232327;
+  --texto: #ECECEC;
+  --texto-suave: #B4B4B8;
+  --borde: #36363C;
+  --rejilla: #303036;
+  --fila-par: #28282D;
+  --fila-hover: #3A3124;
+  --encabezado: #0F0F11;
+  --sombra: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --texto-tarde: #FF7A7A;
+  --texto-adelantado: #7FB2FF;
+  color-scheme: dark;   /* barras de desplazamiento y controles oscuros */
+}
+html[data-tema="oscuro"] .pestanas { background: #2E2E33; }
+html[data-tema="oscuro"] .pestana:hover { background: rgba(255, 255, 255, 0.06); }
+html[data-tema="oscuro"] th.sub { background: #2A2A2F; }
+html[data-tema="oscuro"] header img { padding: 2px 6px; background: var(--blanco); border-radius: 6px; } /* el logo tiene fondo blanco */
+html[data-tema="oscuro"] td.no-aplica { background: repeating-linear-gradient(45deg, transparent 0 6px, #2C2C31 6px 8px) !important; }
+html[data-tema="oscuro"] .form-viaje input,
+html[data-tema="oscuro"] .form-viaje select,
+html[data-tema="oscuro"] dialog textarea,
+html[data-tema="oscuro"] #form-login input { border-color: #46464D; background: #1C1C20; color: var(--texto); }
+/* Sobre amarillo, verde o gris el texto va oscuro para que se lea */
+html[data-tema="oscuro"] td.amarillo,
+html[data-tema="oscuro"] td.verde,
+html[data-tema="oscuro"] tr.gris td { color: #1F1F1F; }
+/* Con zoom grande, las tablas de Checadas van una arriba de otra para que no se corten */
+html.zoom-grande .tablas { grid-template-columns: minmax(0, 1fr); }
+/* ===== Pestaña Solicitudes ===== */
+.contador {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--naranja);
+  color: var(--negro);
+  font-size: 12px;
+  font-weight: 700;
+}
+.panel-solicitudes { max-width: 760px; }
+.panel-solicitudes h2 { margin: 0 0 12px; font-size: 16px; color: var(--texto); }
+.lista-solicitudes { display: flex; flex-direction: column; gap: 12px; }
+.solicitud {
+  padding: 16px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+.solicitud h3 { margin: 8px 0 4px; font-size: 16px; color: var(--texto); }
+.solicitud .detalle { margin: 0; font-size: 14px; color: var(--texto-suave); }
+.solicitud .motivo { margin: 8px 0 0; font-size: 15px; color: var(--texto); }
+.solicitud .botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.solicitud .espera { margin: 10px 0 0; font-size: 13px; font-style: italic; color: var(--texto-suave); }
+.etiqueta {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1F1F1F;
+}
+.etiqueta.verde { background: var(--estado-verde); }
+.etiqueta.gris  { background: var(--estado-gris); }
+.vacio { font-size: 14px; color: var(--texto-suave); }

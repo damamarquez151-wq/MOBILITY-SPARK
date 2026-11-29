@@ -9,7 +9,7 @@ GET    /api/checadas            la tabla de un sentido (forma de frontend/demo/c
 
 El cálculo vive en motor/calculo.py y el armado del JSON en motor/tabla.py.
 """
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -20,21 +20,11 @@ from sqlalchemy.orm import Session
 from ..db import obtener_sesion
 from ..models import Checada, Jornada, Parada, Sentido, SolicitudColor, TiempoProgramado, Unidad, Viaje
 from ..motor.calculo import (
-    OTRO, DatoInvalido, Tiempo, delta_min, en_jornada, horas_programadas, leer_hora, minutos_por_parada,
+    OTRO, ZONA, DatoInvalido, Tiempo, delta_min, en_jornada, horas_programadas, leer_hora, minutos_por_parada,
     normalizar_origen,
 )
 from ..motor.tabla import DatoCelda, a_local, celda_json, fila_json, recalcular_amarillos
-
-try:  # Carlos: seguridad.py (login). Mientras no esté en main, nadie puede entrar sin token.
-    from ..seguridad import puede_ver_jornada, usuario_actual
-except ModuleNotFoundError as error:  # TODO quitar cuando entre seguridad.py
-    if not (error.name or "").endswith("seguridad"):
-        raise  # si seguridad.py existe pero falla otra cosa, que se vea el error
-    def usuario_actual():
-        raise HTTPException(status_code=401, detail="El login todavía no está disponible")
-
-    def puede_ver_jornada(usuario, jornada) -> bool:
-        return True
+from ..seguridad import puede_ver_jornada, usuario_actual
 
 router = APIRouter(tags=["checadas"])
 CAPTURAN = ("monitorista",)  # las de cámaras también entran como monitorista
@@ -55,10 +45,11 @@ def _jornada(sesion: Session, jornada_id: int, usuario, para_capturar: bool) -> 
     jornada = sesion.get(Jornada, jornada_id)
     if jornada is None:
         raise HTTPException(status_code=404, detail="No existe esa jornada")
-    if not puede_ver_jornada(usuario, jornada):
-        raise HTTPException(status_code=403, detail="No tienes acceso a esta jornada")
+    # Primero el día cerrado: así la monitorista ve un mensaje claro y no "sin acceso".
     if para_capturar and jornada.estado != "abierta":
         raise HTTPException(status_code=409, detail="El día ya está cerrado: no se puede capturar")
+    if not puede_ver_jornada(usuario, jornada):
+        raise HTTPException(status_code=403, detail="No tienes acceso a esta jornada")
     return jornada
 
 
@@ -113,13 +104,13 @@ def _solicitudes(sesion: Session, checada_ids: list, viaje_ids: list) -> tuple:
             if s.estado == "aprobada":
                 verdes.add(s.checada_id)
             elif s.estado == "pendiente":
-                pend_c[s.checada_id] = {"solicitud_id": s.id, "tipo": s.tipo}
+                pend_c[s.checada_id] = {"solicitud_id": s.id, "tipo": s.tipo, "motivo": s.motivo}
     if viaje_ids:
         for s in sesion.scalars(select(SolicitudColor).where(SolicitudColor.viaje_id.in_(viaje_ids))):
             if s.estado == "aprobada":
                 grises.add(s.viaje_id)
             elif s.estado == "pendiente":
-                pend_v[s.viaje_id] = {"solicitud_id": s.id, "tipo": s.tipo}
+                pend_v[s.viaje_id] = {"solicitud_id": s.id, "tipo": s.tipo, "motivo": s.motivo}
     return verdes, pend_c, grises, pend_v
 
 
@@ -311,7 +302,7 @@ def capturar_hora(checada_id: int, datos: HoraReal, sesion: Session = Depends(ob
     checada.hora_real = hora
     checada.delta_min = delta_min(hora, a_local(checada.hora_programada))
     checada.capturada_por = _campo(usuario, "id")
-    checada.capturada_en = datetime.now(timezone.utc)
+    checada.capturada_en = datetime.now(ZONA)
     sesion.flush()
     parada = sesion.get(Parada, checada.parada_id)
     cambiadas = _recalcular_punto(sesion, jornada.id, parada.id, parada.nombre)

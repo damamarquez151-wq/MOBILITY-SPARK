@@ -7,3 +7,4 @@ python-multipart==0.0.19
 bcrypt==4.2.1
 pytest==8.3.4
 httpx==0.27.2
+PyJWT==2.10.1
