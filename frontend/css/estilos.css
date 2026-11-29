@@ -379,3 +379,41 @@ html[data-tema="oscuro"] td.verde,
 html[data-tema="oscuro"] tr.gris td { color: #1F1F1F; }
 /* Con zoom grande, las tablas de Checadas van una arriba de otra para que no se corten */
 html.zoom-grande .tablas { grid-template-columns: minmax(0, 1fr); }
+/* ===== Pestaña Solicitudes ===== */
+.contador {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--naranja);
+  color: var(--negro);
+  font-size: 12px;
+  font-weight: 700;
+}
+.panel-solicitudes { max-width: 760px; }
+.panel-solicitudes h2 { margin: 0 0 12px; font-size: 16px; color: var(--texto); }
+.lista-solicitudes { display: flex; flex-direction: column; gap: 12px; }
+.solicitud {
+  padding: 16px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+.solicitud h3 { margin: 8px 0 4px; font-size: 16px; color: var(--texto); }
+.solicitud .detalle { margin: 0; font-size: 14px; color: var(--texto-suave); }
+.solicitud .motivo { margin: 8px 0 0; font-size: 15px; color: var(--texto); }
+.solicitud .botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.solicitud .espera { margin: 10px 0 0; font-size: 13px; font-style: italic; color: var(--texto-suave); }
+.etiqueta {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1F1F1F;
+}
+.etiqueta.verde { background: var(--estado-verde); }
+.etiqueta.gris  { background: var(--estado-gris); }
+.vacio { font-size: 14px; color: var(--texto-suave); }

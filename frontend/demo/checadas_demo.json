@@ -26,7 +26,7 @@
         "MIRADOR": { "checada_id": 111, "hora_programada": "14:35", "hora_real": "14:39", "delta_min": 4, "color": null, "solicitud_pendiente": null },
         "ARCOS": { "checada_id": 112, "hora_programada": "14:38", "hora_real": "14:41", "delta_min": 3, "color": null, "solicitud_pendiente": null },
         "BACHO": { "checada_id": 113, "hora_programada": "14:42", "hora_real": "14:45", "delta_min": 3, "color": null, "solicitud_pendiente": null },
-        "OFICINA": { "checada_id": 114, "hora_programada": "14:48", "hora_real": "14:52", "delta_min": 4, "color": null, "solicitud_pendiente": { "solicitud_id": 1, "tipo": "verde" } },
+        "OFICINA": { "checada_id": 114, "hora_programada": "14:48", "hora_real": "14:52", "delta_min": 4, "color": null, "solicitud_pendiente": { "solicitud_id": 1, "tipo": "verde", "motivo": "Choque en Oficina, tráfico detenido" } },
         "MAQUINAS": { "checada_id": 115, "hora_programada": "14:54", "hora_real": "14:57", "delta_min": 3, "color": null, "solicitud_pendiente": null },
         "CANOA": { "checada_id": 116, "hora_programada": "14:56", "hora_real": "14:59", "delta_min": 3, "color": null, "solicitud_pendiente": null }
       }

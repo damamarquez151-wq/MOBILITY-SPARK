@@ -32,6 +32,9 @@
       <div class="pestanas" role="tablist">
         <button id="pestana-checadas" class="pestana" type="button" role="tab">Checadas</button>
         <button id="pestana-tiempos" class="pestana" type="button" role="tab">Tiempos</button>
+        <button id="pestana-solicitudes" class="pestana" type="button" role="tab">
+          Solicitudes <span id="contador-solicitudes" class="contador" hidden>0</span>
+        </button>
       </div>
       <p id="estado">Cargando datos…</p>
     </div>
@@ -89,6 +92,12 @@
       <table id="tabla-regreso"></table>
     </section>
     </div>
+
+    <!-- ===== SOLICITUDES (verde y gris) ===== -->
+    <section id="panel-solicitudes" class="panel-solicitudes" hidden>
+      <h2>Solicitudes pendientes</h2>
+      <div id="lista-solicitudes" class="lista-solicitudes"></div>
+    </section>
   </main>
 
   <!-- Menú que sale con clic derecho en una celda -->
@@ -114,6 +123,7 @@
   </dialog>
 
   <script src="js/sesion.js"></script>
+  <script src="js/solicitudes.js"></script>
   <script src="js/checadas.js"></script>
 </body>
 </html>
