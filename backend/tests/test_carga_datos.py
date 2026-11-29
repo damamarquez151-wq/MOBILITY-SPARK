@@ -26,7 +26,7 @@ def test_carga_todas_las_filas(motor):
     assert contar(motor, "sentido") == 2
     assert contar(motor, "parada") == 40
     assert contar(motor, "tiempo_programado") == 93
-    assert contar(motor, "unidad") == 106
+    assert contar(motor, "unidad") == 107
 
 
 def test_correrla_dos_veces_no_duplica(motor):
@@ -34,7 +34,7 @@ def test_correrla_dos_veces_no_duplica(motor):
         cargar(con)
     assert contar(motor, "parada") == 40
     assert contar(motor, "tiempo_programado") == 93
-    assert contar(motor, "unidad") == 106
+    assert contar(motor, "unidad") == 107
 
 
 def test_elektra_origen_c_son_6_en_la_manana_y_8_en_la_tarde(motor):
@@ -54,3 +54,9 @@ def test_puntos_de_control_por_sentido(motor):
             "WHERE p.es_punto_control GROUP BY s.nombre"
         )).all()
     assert dict(filas) == {"Huixquilucan→Toreo": 8, "Toreo→Huixquilucan": 7}
+
+
+def test_las_combis_quedan_como_combi(motor):
+    with motor.connect() as con:
+        combis = con.execute(text("SELECT eco FROM unidad WHERE tipo = 'combi'")).scalars().all()
+    assert sorted(combis, key=int) == ["2", "11", "66", "91", "210"]
