@@ -1,37 +1,47 @@
-# CONTEXTO_IA.md — Mobility Spark (reinicio, nov 2026)
+# CONTEXTO_IA.md — Mobility Spark (v3, alcance final, 28 nov 2026)
 
-> Pega este archivo completo al inicio de cada conversación con tu IA (Claude, ChatGPT, Copilot, etc.) y súbelo también a la raíz del repositorio. Si una respuesta de la IA contradice este archivo, gana este archivo.
+> Pega este archivo completo al inicio de cada conversación con tu IA (Claude, ChatGPT, Copilot, etc.) y súbelo también a la raíz del repositorio. Si una respuesta de la IA contradice este archivo, gana este archivo. El detalle de prioridades y fechas está en "Mobility Spark — Plan final de entrega" (Lili, 28 nov).
 
 ## 1. Qué estamos construyendo
 
-Dashboard web para **monitoristas** de la Ruta 04 APAH (eje Huixquilucan ↔ Metro Toreo) que **reemplaza la tabla de Excel de "checadas"**: calcula automáticamente, por unidad y por punto de control, la hora real de paso y el delta contra el horario programado (+ tarde / − adelantado), con colores tipo Excel/semáforo. Usuaria principal y validadora: Damaris (monitorista real). Si el dashboard no le ahorra trabajo, no sirve.
+Sistema web PRIVADO que **reemplaza el Excel de "checadas"** de la Ruta 04 APAH (eje Huixquilucan ↔ Metro Toreo) **sin quitarle el trabajo a la monitorista**: ella sigue capturando la hora real de cada punto de control (como hoy, 447 = 4:47) y el sistema calcula la hora programada, el delta (+ tarde / − adelantado), el amarillo automático y los colores, sin fórmulas que se corrompan. Además hace lo que el Excel no puede: (1) el jefe de servicio aprueba o rechaza verdes y grises con un motivo, (2) informe de turno automático, (3) historial privado por día con registro de quién capturó qué, (4) IA que pronostica retrasos. Usuaria principal y validadora: Damaris (monitorista real).
+
+Frase del proyecto: "Digitalizamos el control de tiempos sin quitarle el trabajo a la monitorista. El cálculo ya no se corrompe, el jefe ve los retrasos al instante, y ningún retraso se justifica sin su aprobación y una evidencia."
+
+El GPS por celular (Traccar Client) pasa a FASE 2: el aval lo probó y lo descartó por batería y señal. Su código (ingesta, simulador, tabla `posicion`) se conserva en el repo, pero no es parte de esta entrega.
 
 ## 2. Alcance (no salirse de aquí)
 
-SÍ (MVP): US23 BD centralizada · US26/US27 posición desde teléfono → backend · US28/US29 segundo plano y offline (resuelto con la app Traccar Client, NO construimos APK) · US1 mapa · US2 última posición · US3 delta vs horario · US4 semáforo · US22 login mínimo · US24 pruebas. SI SOBRA TIEMPO: reporte para WhatsApp, US5 detección de tipo de día, US18 modelo IA de retrasos (aparte, no bloquea). NO (futuro, ya documentado): portal de pasajeros (US14–16), alertas avanzadas (US7–10), correteamiento (US6), IoT botón de pánico (US20–21), app nativa propia.
+- NIVEL 1 (sin esto no hay entrega, lunes 30): login con 3 roles (US22) · "Nuevo día" (jornada) · agregar viaje y calcular horas programadas · capturar hora real y calcular delta (US3) · amarillo automático que la monitorista puede quitar o poner (US4) · vista "Diferencias" con colores · publicado en Render con Supabase (US23).
+- NIVEL 2 (martes 1): solicitudes de verde y gris con aprobación del jefe (US7, US9) · vista del jefe en celular que se actualiza sola · informe de turno con notas y botón "Compartir por WhatsApp" (abre WhatsApp con el texto escrito) · historial por día y descarga CSV · modo oscuro y zoom.
+- NIVEL 3 (miércoles 2, 12:00; solo si 1 y 2 están): IA de pronóstico de retraso (US17–US19) · bitácora con huella SHA-256 encadenada al cerrar el día · foto de evidencia · pantalla de admin para puntos de control y tiempos.
+- FASE 2 (documentado, NO se hace): GPS por celular (US1, US2, US26–US29), envío automático por WhatsApp/Telegram, portal de pasajeros (US14–16), asistente con modelo de lenguaje.
+- Congelamiento: desde el miércoles 2 a las 12:00 solo se corrigen errores.
 
 ## 3. Stack fijo (no proponer otro)
 
 - Backend: Python 3.11 + FastAPI + SQLAlchemy/psycopg. Un solo servicio.
-- Base de datos: PostgreSQL en Supabase (una sola BD compartida; nadie usa BD local).
-- Frontend: HTML + JavaScript sin framework + Leaflet/OpenStreetMap, servido como archivos estáticos por FastAPI (carpeta `frontend/`). Nada de React, Node ni build steps.
-- Captura GPS: app Traccar Client (Android) apuntando a `POST/GET /api/osmand`. Simulador Python para pruebas y demo.
-- Entorno: GitHub Codespaces (o venv local con `requirements.txt`). Despliegue: Render (o equivalente).
-- Prohibido: Anaconda/Spyder para el código de la app, Capacitor/APK, librerías no listadas en `requirements.txt` sin aprobación en un PR.
+- Base de datos: PostgreSQL en Supabase (una sola BD compartida; nadie usa BD local). La `DATABASE_URL` llega como secreto de Codespaces / variable de entorno de Render.
+- Frontend: HTML + JavaScript sin framework, servido como archivos estáticos por FastAPI (carpeta `frontend/`). Nada de React, Node ni build steps. Mientras el backend no esté, usa `frontend/demo/*.json` con la forma exacta del contrato.
+- Contraseñas con bcrypt (ya en `requirements.txt`). IA: scikit-learn SOLO en notebooks de `ia/`; el backend solo lee coeficientes de un JSON.
+- Entorno: GitHub Codespaces. Despliegue: Render.
+- Prohibido: Anaconda/Spyder para el código de la app, Capacitor/APK, APIs de paga (WhatsApp Business, modelos de lenguaje), librerías no listadas en `requirements.txt` sin aprobación en un PR.
 
 ## 4. Estructura del repositorio
 
 ```
-backend/app/main.py            # arranque FastAPI, monta frontend/
-backend/app/db.py              # conexión (lee DATABASE_URL de variable de entorno)
-backend/app/models.py          # tablas
-backend/app/routers/           # ingesta.py, monitoreo.py, catalogos.py, auth.py
-backend/app/motor/checadas.py  # geocerca + cálculo de deltas (núcleo del negocio)
-frontend/                      # index.html (tabla), mapa.html, js/, css/
-datos/                         # CSV semilla: paradas, puntos de control, rol de viajes (sin datos personales)
-scripts/simulador.py           # reproduce recorridos para pruebas/demo
-ia/                            # notebooks y modelo (Jesús); nunca importado por backend en el MVP
-docs/                          # contrato API, decisiones, evidencias de prueba
+backend/app/main.py              # arranque FastAPI, monta frontend/
+backend/app/db.py                # conexión (DATABASE_URL de variable de entorno)
+backend/app/models.py            # tablas (Carlos)
+backend/app/seguridad.py         # login, token, usuario_actual(), requiere_rol(), puede_ver_jornada() (Carlos)
+backend/app/motor/calculo.py     # hora programada, delta, amarillo (Jesús; núcleo del negocio, sin BD)
+backend/app/routers/             # auth.py y jornadas.py (Carlos) · checadas.py y solicitudes.py (Jesús)
+                                 # informe.py (Damaris/Carlos) · ingesta.py (FASE 2, no se toca)
+frontend/                        # index.html, js/, css/, demo/ (Lili)
+datos/                           # CSV semilla: paradas, tiempos (sin datos personales)
+scripts/                         # crear_tablas.py, cargar_semilla.py, simulador.py (FASE 2)
+ia/                              # notebook y coeficientes del pronóstico (Jesús); el backend solo lee el JSON
+docs/                            # decisiones, cambio de alcance, evidencias de prueba
 ```
 
 ## 5. Modelo de datos (contrato; cambiarlo solo vía PR aprobado por Carlos)
@@ -40,7 +50,7 @@ docs/                          # contrato API, decisiones, evidencias de prueba
 - `parada(id, sentido_id, orden, nombre, lat, lon, radio_m, es_punto_control, es_base)` — semilla en `datos/paradas.csv` (coordenadas confirmadas por Damaris, nov 2026). Radios (propuesta de Carlos, ajustables tras la prueba en ruta): 60 m normal; 50 m en ESCAPE, CALLE 3 y LA PALMA (están a menos de 210 m entre sí); 100 m en CUARTOS, CASTILLO y CEBADA (autopista). Los PUNTOS DE CONTROL (formato vigente de lunes a viernes, Excel desde el 03-11-2026) son:
   - Huixquilucan→Toreo (8): ELEKTRA, EDAYO, MIRADOR, ARCOS, BACHO, OFICINA, MAQUINAS, CANOA. ELEKTRA y EDAYO solo existen en este sentido.
   - Toreo→Huixquilucan (7): CALLE 3, L. LINDA (geocerca "LOMA"), CUARTOS, CEBADA, MAQUINAS, OFICINA, ARCOS. El regreso se checa solo hasta ARCOS.
-  - Bases (`es_base`): BASE C (salida a Toreo) y BASE A (salida a Huixquilucan). Los ramales San José y Canales están en `datos/paradas_ramales.csv`, con sus bases PLAN SANTA (origen H) y BASE CANALES (origen I); en la tarde no hay salidas de ida desde ahí, así que el MVP solo detecta salidas en BASE C y BASE A.
+  - Bases (`es_base`): BASE C (salida a Toreo) y BASE A (salida a Huixquilucan). Los ramales San José y Canales están en `datos/paradas_ramales.csv`, con sus bases PLAN SANTA (origen H) y BASE CANALES (origen I); no se cargan a la base: solo sirven para el mapa (FASE 2). Las bases y los radios solo importan para el GPS (FASE 2); en esta entrega las paradas se usan por su nombre y orden.
 - `tiempo_programado(id, sentido_id, origen, hora_desde, hora_hasta, parada_id, minutos, vigente_desde)` — semilla en `datos/tiempos_programados.csv`; sustituye la hoja "tiempos" del Excel. Hora programada = SALIDA + minutos. Los minutos salen de las constantes de las fórmulas del Excel (vigentes desde 03-11-2026), con la lógica corregida que pidió Damaris (nov 2026):
   - Dos franjas en AMBOS sentidos, según la hora de salida: MAÑANA de 4:00 a 8:59 y TARDE de 9:00 a 23:59 (la franja incluye `hora_desde` y excluye `hora_hasta`). Las salidas de 0:00 a 3:59 pertenecen al día de operación anterior.
   - Códigos de IDA (`origen`):
@@ -51,39 +61,69 @@ docs/                          # contrato API, decisiones, evidencias de prueba
   - Códigos de REGRESO (`origen`):
     - NORMAL, H e I: mañana 6, 16, 22, 30, 37, 41, 50 min; tarde 8, 18, 24, 32, 39, 43, 52 min (CALLE 3 … ARCOS).
     - BACHO (de Toreo a Bachilleres): minutos de NORMAL según la franja, se checa solo CALLE 3 … MAQUINAS.
-    - CEBADA (sale de Cebada; solo las primeras salidas, la última a las 5:30; después ya son salidas normales de Toreo): 7, 11, 21 min (MAQUINAS, OFICINA, ARCOS). En la tabla: franja 4:00 a 5:31.
+    - CEBADA (sale de Cebada; solo las primeras salidas, la última a las 5:30; después ya son salidas normales de Toreo): 7, 11, 21 min (MAQUINAS, OFICINA, ARCOS). En la tabla: franja 4:00 a 5:31. `# TODO confirmar con Damaris`: en los Excel de noviembre hay salidas marcadas "cebada" a las 5:47 y 5:52.
   - Se ELIMINAN manzana/MNZ/IXP. Cualquier otro código (yeto, escobal, canchas…) queda como OTRO: se registra la hora real pero sin hora programada ni delta. Solo se opera LUNES A VIERNES.
-- `unidad(id, eco, tipo_origen[C|H], dispositivo_id, activa)`
-- `rol_viaje(id, sentido_id, tipo_dia[LV|SAB|DOM|FEST|ESPECIAL], eco, hora_salida)` — rol base de REFERENCIA. El checador de base decide las salidas cada día (tráfico, unidades en base), así que el rol no define los viajes reales.
-- `viaje(id, fecha_operacion, sentido_id, unidad_id, origen, hora_salida_programada, hora_salida_real, rol_viaje_id?, sin_confirmar)` — viaje REAL del día. El checador de base decide cada salida y la avisa por mensaje ("eco 24 10:32" = sale a las 10:32 en punto); el monitorista la captura en el sistema igual que hoy en el Excel (`POST /api/viajes`), y eso llena `hora_salida_programada`. Cuando el GPS detecta que esa unidad sale de la geocerca de su base (BASE C → ida, BASE A → regreso), llena `hora_salida_real` en ese viaje. Si el GPS detecta una salida sin viaje capturado, crea el viaje con programada = real y lo marca "sin confirmar" para que el monitorista lo revise. Las checadas se miden contra `hora_salida_programada`, así que un camión que sale tarde SÍ se ve tarde; la diferencia real − programada se muestra aparte. En regreso, el código por defecto es NORMAL (H e I tienen los mismos minutos hasta ARCOS). Los códigos se eligen de una lista cerrada (los de `tiempo_programado` + OTRO), así no hay errores de captura como "213" o ".".
-- `posicion(id, unidad_id, lat, lon, velocidad, fecha_hora_gps, fecha_hora_recibida)` — único (unidad_id, fecha_hora_gps)
-- `checada(id, viaje_id, parada_id, hora_programada, hora_real, delta_min, amarillo_auto, color_manual[verde|gris|amarillo|sin_color]?)` — único (viaje_id, parada_id). Color mostrado = `color_manual` si existe; si no, amarillo cuando `amarillo_auto`.
-- `usuario(id, nombre, rol[monitorista|jefe|coordinador|admin], hash_password)`
+- `unidad(id, eco, tipo[camion|micro|combi], tipo_origen[C|H]?, dispositivo_id?, activa)` — `eco` es texto. `tipo` lo pidió Carlos; semilla en `datos/unidades.csv` (solo eco y tipo, sin datos personales). Las COMBIS (11, 66, 91, 210) solo se monitorean cuando hacen viaje BACHO (confirmado por Damaris): `POST /api/viajes` con una combi y otro origen responde 422. Si la monitorista captura un eco que no existe, el sistema lo da de alta solo como `camion` (activa); el admin corrige el tipo si hace falta. `dispositivo_id` es de FASE 2.
+- `rol_viaje(...)` — rol base de REFERENCIA (no se usa en esta entrega; el checador decide las salidas cada día).
+- `jornada(id, fecha_operacion único, estado[abierta|cerrada], creada_por, creada_en, huella?, huella_anterior?)` — NUEVA. Un registro por día de operación: es el "archivo del día" sin copiar archivos. La abre la monitorista con "Nuevo día". `huella` es del nivel 3 (SHA-256 encadenado al cerrar).
+- `jornada_acceso(jornada_id, usuario_id)` — NUEVA (propuesta de Carlos), único (jornada_id, usuario_id). Jefes de servicio que la monitorista autorizó a ver ese día. Regla: un jefe ve la jornada solo si está en `jornada_acceso` Y antes de las 4:00 del día siguiente; el admin ve todas (historial); la monitorista ve solo la jornada abierta de hoy.
+- `viaje(id, jornada_id, sentido_id, unidad_id, origen, hora_salida_programada, hora_salida_real?, rol_viaje_id?, sin_confirmar)` — CAMBIA: + `jornada_id`. Una fila de la tabla tipo Excel. La salida la avisa el checador ("eco 24 10:32") y la captura la monitorista (`POST /api/viajes`). `hora_salida_real` y `sin_confirmar` son de FASE 2 (GPS) y quedan opcionales. `origen` sale de una lista cerrada: IDA {C, H, I, BACHO, OTRO}, REGRESO {NORMAL, H, I, BACHO, CEBADA, OTRO}; por defecto C (ida) y NORMAL (regreso).
+- `posicion(...)` — FASE 2 (GPS). Se conserva.
+- `checada(id, viaje_id, parada_id, hora_programada?, hora_real?, delta_min?, amarillo_auto, color_manual?, capturada_por?, capturada_en?)` — único (viaje_id, parada_id). CAMBIA:
+  - `hora_real` ahora es OPCIONAL: al crear el viaje se crea una checada VACÍA por cada punto de control que le toca a su código (con su `hora_programada` ya calculada); la monitorista la llena después. Con origen OTRO se crean las de todos los puntos del sentido, sin hora programada.
+  - `color_manual` solo acepta `amarillo` o `sin_color` (los pone la monitorista). Verde y gris NO van aquí: llegan por `solicitud_color` aprobada.
+  - `capturada_por` (usuario) y `capturada_en` (timestamptz): quién escribió la hora real y cuándo.
+- `solicitud_color(id, tipo[verde|gris], checada_id?, viaje_id?, motivo, estado[pendiente|aprobada|rechazada], pedida_por, pedida_en, resuelta_por?, resuelta_en?, comentario_jefe?)` — NUEVA. Verde = una celda (`checada_id`); gris = todo el viaje (`viaje_id`). Máximo una pendiente por celda o viaje.
+- `nota_turno(id, jornada_id, texto, autor, creada_en)` — NUEVA. Notas libres del informe de turno (p. ej. unidades fuera de geocerca).
+- `usuario(id, nombre, rol[monitorista|jefe_servicio|admin], hash_password)` — CAMBIA el rol. Monitorista = Damaris; jefe de servicio = aprueba; admin = jefe de monitoristas (persona distinta del jefe de servicio).
 
-Zona horaria: America/Mexico_City. Guardar en BD con zona horaria (timestamptz).
-Día de operación: de 4:00 a 3:59 del día siguiente; lo que sale después de medianoche pertenece al día anterior (`fecha_operacion`).
-`# TODO confirmar con Lili`: salida de Toreo a las 0:00 (propuesta: pertenece al día anterior y usa la franja de la TARDE) y días festivos entre semana (propuesta: el monitorista elige el tipo de día; US5 automática queda para después).
+Zona horaria: America/Mexico_City. Guardar en BD con zona horaria (timestamptz). `tiempo_programado.hora_hasta` "24:00" se guarda como 23:59:59 (Python no maneja 24:00); como la franja excluye la hora final, una salida a las 23:59 entra bien.
+Día de operación (jornada): de 4:00 a 3:59 del día siguiente. Una hora (salida o real) de 0:00 a 3:59 es del día calendario siguiente pero pertenece a la jornada anterior; una salida en ese rango usa la franja de la TARDE (decidido por Lili).
+Festivos entre semana: fuera de esta entrega; el sistema usa los tiempos de lunes a viernes. `# TODO fase 2`.
 
 ## 6. Contrato de API (el frontend solo usa esto)
 
-- `GET|POST /api/osmand` — recibe de Traccar Client: id, lat, lon, timestamp, speed (query, form o JSON). Responde 200.
-- `POST /api/posiciones` — mismo dato en JSON propio (simulador). `{dispositivo_id, lat, lon, fecha_hora, velocidad}`
-- `GET /api/unidades/ultima-posicion` — lista para el mapa (eco, lat, lon, fecha_hora, minutos_sin_transmitir).
-- `GET /api/checadas?sentido_id=&fecha=` — filas tipo Excel (un viaje por fila): eco, origen, salida, y por punto de control `{checada_id, hora_programada, hora_real, delta_min, color}`.
-- `PATCH /api/checadas/{id}/color` — `{color_manual: "verde"|"gris"|"amarillo"|"sin_color"|null}` (null = volver al color automático).
-- `POST /api/viajes` — el monitorista captura la salida que avisó el checador: `{eco, sentido_id, hora_salida_programada, origen?}`.
-- `PATCH /api/viajes/{id}` — el monitorista corrige `hora_salida_programada` u `origen`; se recalculan sus checadas.
-- `GET /api/catalogos/paradas?sentido_id=` · `GET /api/catalogos/rol?sentido_id=&tipo_dia=`
-- `POST /api/auth/login`
+Toda dirección, menos el login, pide `Authorization: Bearer <token>`. Horas en JSON como texto "HH:MM" (hora local); fechas "AAAA-MM-DD".
 
-Reglas de color (confirmadas por Damaris, nov 2026):
+Cómo viaja el login (acordado en el grupo, 28 nov):
+- `POST /api/auth/login` devuelve un token; el frontend lo guarda en el navegador y lo manda en CADA petición en el encabezado `Authorization: Bearer <token>`.
+- El token es un JWT firmado con la variable de entorno `JWT_SECRET` (secreto de Codespaces / Render; nunca en el código). Lleva `sub` (usuario_id), `rol` y `exp`: el del `jefe_servicio` vence a las 4:00 del día siguiente (pedido por Damaris); el de monitorista y admin, a las 12 h. Librería: PyJWT (votaron sí Jesús y Lili; falta Damaris), se agrega a `requirements.txt` en el PR de Carlos.
+- `backend/app/seguridad.py` (Carlos) expone tres funciones que usan todas las direcciones:
+  - `usuario_actual()` (dependencia de FastAPI) → `{id, nombre, rol}`; sin token o token vencido/alterado → 401.
+  - `requiere_rol(*roles)` → 403 si el rol no está permitido (p. ej. solo `jefe_servicio` aprueba solicitudes).
+  - `puede_ver_jornada(usuario, jornada)` → aplica la regla de `jornada_acceso`; si no puede → 403.
+- Errores: 401 = no hay sesión (el frontend manda al login); 403 = sí hay sesión pero no tiene permiso.
 
-- Delta = hora real − hora programada, en minutos (+ tarde, − adelantado).
-- AMARILLO automático: en un mismo punto de control y sentido, se compara cada unidad con la que pasó JUSTO ANTES y la que pasó JUSTO DESPUÉS por ese punto (orden real de paso, no orden de salida). Se marca si su delta es 3 min o más MAYOR que el de las dos, o 3 min o más MENOR que el de las dos. Ej. +1, +5, +2 → el +5 va en amarillo. La primera y la última del día se comparan solo con la vecina que tienen. El amarillo de una unidad se decide cuando pasa la siguiente. El monitorista puede quitarlo o ponerlo con un clic.
-- VERDE (retraso por tráfico) y GRIS (unidad reportada como descompuesta): los marca el monitorista a mano. NO se automatizan.
-- Hora real en un punto = primer paso por su geocerca durante el viaje (H e I de regreso pasan dos veces por ARCOS: cuenta la primera). El paso se detecta con el TRAMO entre dos posiciones consecutivas (punto del tramo más cercano a la parada, hora interpolada), no solo con posiciones dentro del radio; así un radio de 50–60 m no pierde pasos aunque el teléfono reporte cada 10 s.
-- Prioridad del MVP: turno de la TARDE. Ida: origen C (desde las 9:00 todas son C). Regreso: NORMAL, H (San José) e I (Canales). BACHO, CEBADA y OTRO se soportan pero son casi solo de la mañana.
-- En el Excel las horas reales se capturan como número HHMM (447 = 4:47).
+Cuentas y días (Carlos):
+- `POST /api/auth/login` `{nombre, password}` → `{token, rol, nombre}`.
+- `POST /api/jornadas` `{jefes: [usuario_id, …]}` → abre la jornada de hoy (monitorista). `GET /api/jornadas/hoy` → la jornada abierta (o 404). `GET /api/jornadas` (historial, admin) · `GET /api/jornadas/{id}/csv`.
+
+Checadas (Jesús):
+- `POST /api/viajes` `{jornada_id, sentido_id, eco, origen?, salida: "HH:MM"}` → crea el viaje y sus checadas vacías con su hora programada; responde la FILA completa (forma de abajo). 422 si el origen no es válido para el sentido o si es una combi fuera de un viaje BACHO.
+- `PATCH /api/viajes/{id}` `{eco?, origen?, salida?}` → recalcula horas programadas y deltas; responde la fila. Si el cambio de origen quitara puntos que ya tienen hora real → 409.
+- `DELETE /api/viajes/{id}` → solo si ninguna checada tiene hora real (para corregir capturas por error).
+- `PATCH /api/checadas/{id}` `{hora_real: "1432" | "14:32" | null}` → guarda (null = borrar), calcula delta y recalcula el amarillo en ese punto; responde `{cambiadas: [celda, …]}` con la celda editada y las de arriba/abajo cuyo color cambió (cada una con `viaje_id` y `punto`).
+- `PATCH /api/checadas/{id}/color` `{color_manual: "amarillo" | "sin_color" | null}` (null = volver al automático) → responde la celda.
+- `GET /api/checadas?jornada_id=&sentido_id=` → la tabla de un sentido (Lili lo pide dos veces, una por sentido; Damaris captura los dos a la vez). Forma (= `frontend/demo/checadas_demo.json`):
+  `{jornada_id, sentido_id, sentido, fecha, puntos: [nombres en orden], filas: [{viaje_id, eco, origen, salida, color_viaje: null|"gris", solicitud_pendiente, checadas: {PUNTO: celda | null}}]}`
+  donde `celda = {checada_id, hora_programada, hora_real, delta_min, color: null|"amarillo"|"verde", solicitud_pendiente: null | {solicitud_id, tipo}}`. Un punto que no le toca al código del viaje (p. ej. ELEKTRA para H) va como `null`. Filas ordenadas por salida.
+- `POST /api/solicitudes` `{tipo: "verde", checada_id, motivo}` o `{tipo: "gris", viaje_id, motivo}` (monitorista) · `GET /api/solicitudes?jornada_id=&estado=pendiente` (jefe, monitorista) · `PATCH /api/solicitudes/{id}` `{decision: "aprobar"|"rechazar", comentario?}` (solo jefe_servicio).
+- `GET /api/pronostico?jornada_id=` (nivel 3) → `[{viaje_id, eco, punto, delta_pronosticado}]`.
+
+Informe (Damaris con ayuda / Carlos):
+- `GET /api/informe?jornada_id=` → unidades en amarillo, verde y gris del día + notas. `POST /api/notas` `{jornada_id, texto}`.
+
+FASE 2 (en el repo, no usar en la entrega): `GET|POST /api/osmand`, `POST /api/posiciones`.
+
+Reglas de cálculo y color (confirmadas por Damaris, nov 2026):
+
+- Hora real: la monitorista escribe HHMM como en el Excel (447 = 4:47, 1432 = 14:32) o "H:MM". Minutos de 00 a 59; si no, error 422.
+- Delta = hora real − hora programada, en minutos enteros (+ tarde, − adelantado). Sin hora programada (origen OTRO) no hay delta ni amarillo.
+- AMARILLO automático: en un mismo punto de control, sentido y jornada, se compara cada unidad con la que pasó JUSTO ANTES y la que pasó JUSTO DESPUÉS por ese punto (orden de `hora_real`, no de salida). Se marca si su delta es 3 min o más MAYOR que el de las dos, o 3 min o más MENOR que el de las dos. Ej. +1, +5, +2 → el +5 va en amarillo. Se necesitan las DOS vecinas: el amarillo de una unidad se decide cuando pasa la siguiente; la primera y la última del día no se marcan solas (la monitorista puede ponerlo a mano). `# TODO confirmar con Damaris`: antes decíamos "la primera y la última se comparan con la vecina que tienen", pero así una unidad puntual (+1) se pinta solo porque la siguiente va tarde (+5).
+- Vista "Diferencias" (frontend): el número del delta en ROJO si va tarde (> 0) y en AZUL si va adelantado (< 0); no se usa verde para adelantado, para no confundirlo con el verde de tráfico (confirmado por Damaris, 28 nov). Es aparte del color de fondo de la celda (amarillo, verde, gris).
+- Color de una celda, de mayor a menor prioridad: gris aprobado del viaje (`color_viaje`) → verde aprobado → `color_manual` de la monitorista (amarillo / sin_color) → amarillo automático.
+- VERDE (retraso por tráfico, una celda) y GRIS (corrida perdida o unidad descompuesta, todo el viaje): la monitorista los PIDE con un motivo; la celda muestra borde punteado mientras está pendiente; el jefe de servicio aprueba o rechaza. Se guarda quién y cuándo.
+- Prioridad: turno de la TARDE. Ida: origen C (desde las 9:00 todas son C). Regreso: NORMAL, H (San José) e I (Canales).
 
 ## 7. Reglas de trabajo para la IA
 
@@ -93,10 +133,13 @@ Reglas de color (confirmadas por Damaris, nov 2026):
 4. Cada cambio debe poder probarse: incluye cómo probarlo (comando o pasos) y, en backend, una prueba con pytest.
 5. Nada de datos personales de conductores en el repo (protección de datos personales).
 6. Si no sabes un dato operativo (horarios, umbrales, paradas), NO lo inventes: márcalo `# TODO confirmar con Damaris`.
+7. No toques el código de FASE 2 (ingesta GPS, simulador) salvo que la tarea lo pida.
 
 ## 8. Reglas de trabajo para el equipo
 
-- Rama `main` protegida. Una rama por tarea: `tarea/T41-motor-checadas`. PR pequeño, revisado por otra persona.
+- Nadie sube directo a `main`. Una rama por tarea (`tarea/motor-checadas`), PR pequeño; Damaris revisa y da Merge. Cada quien sube desde su propio Codespace con su cuenta de GitHub.
+- Desde que este contrato entra a `main`, nadie cambia una dirección ni una tabla sin avisar en el grupo y hacer PR.
 - Antes de empezar: `git pull` de main. Al terminar: PR con captura o evidencia. Main siempre debe arrancar.
 - Tablero: GitHub Projects (Por hacer → En proceso → Revisión → Hecho). Si no está en el tablero, no existe.
+- Cada noche a las 22:00, cada quien escribe 3 líneas en el grupo: qué terminé, qué sigue, en qué estoy atorado.
 - Definición de Terminado: funciona en el despliegue (no "en mi compu"), tiene prueba/evidencia, PR aprobado.
