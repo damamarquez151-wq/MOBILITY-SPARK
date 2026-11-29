@@ -96,6 +96,7 @@ Cómo viaja el login (acordado en el grupo, 28 nov):
 
 Cuentas y días (Carlos):
 - `POST /api/auth/login` `{nombre, password}` → `{token, rol, nombre}`.
+- `GET /api/usuarios/jefes` → `[{id, nombre}]` (monitorista y admin): los jefes de servicio para elegir en "Nuevo día".
 - `POST /api/jornadas` `{jefes: [usuario_id, …]}` → abre la jornada de hoy (monitorista). Si ya existe, responde esa misma jornada (200) en lugar de crear otra o dar error: así un doble clic o una página recargada no confunden a la monitorista. `PATCH /api/jornadas/{id}` `{jefes: [usuario_id, …]}` → cambia qué jefes la ven (p. ej. autorizar a otro a media jornada). `GET /api/jornadas/hoy` → la jornada abierta (o 404). `GET /api/jornadas` (historial, admin) · `GET /api/jornadas/{id}/csv`.
 
 Checadas (Jesús):
