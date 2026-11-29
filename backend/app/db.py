@@ -5,6 +5,7 @@ from functools import lru_cache
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session
 
 load_dotenv()
 
@@ -19,3 +20,9 @@ def obtener_motor() -> Engine:
         if url.startswith(prefijo):
             url = "postgresql+psycopg://" + url[len(prefijo):]
     return create_engine(url, pool_pre_ping=True)
+
+
+def obtener_sesion():
+    """Dependencia de FastAPI: una sesión por petición (las pruebas la cambian por una base en memoria)."""
+    with Session(obtener_motor()) as sesion:
+        yield sesion
