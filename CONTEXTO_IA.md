@@ -87,7 +87,7 @@ Toda dirección, menos el login, pide `Authorization: Bearer <token>`. Horas en 
 
 Cómo viaja el login (acordado en el grupo, 28 nov):
 - `POST /api/auth/login` devuelve un token; el frontend lo guarda en el navegador y lo manda en CADA petición en el encabezado `Authorization: Bearer <token>`.
-- El token es un JWT firmado con la variable de entorno `JWT_SECRET` (secreto de Codespaces / Render; nunca en el código). Lleva `sub` (usuario_id), `rol` y `exp` (vence a las 12 h). Librería: PyJWT, `# TODO aprobación del equipo` para agregarla a `requirements.txt` en un PR.
+- El token es un JWT firmado con la variable de entorno `JWT_SECRET` (secreto de Codespaces / Render; nunca en el código). Lleva `sub` (usuario_id), `rol` y `exp`: el del `jefe_servicio` vence a las 4:00 del día siguiente (pedido por Damaris); el de monitorista y admin, a las 12 h. Librería: PyJWT (votaron sí Jesús y Lili; falta Damaris), se agrega a `requirements.txt` en el PR de Carlos.
 - `backend/app/seguridad.py` (Carlos) expone tres funciones que usan todas las direcciones:
   - `usuario_actual()` (dependencia de FastAPI) → `{id, nombre, rol}`; sin token o token vencido/alterado → 401.
   - `requiere_rol(*roles)` → 403 si el rol no está permitido (p. ej. solo `jefe_servicio` aprueba solicitudes).
