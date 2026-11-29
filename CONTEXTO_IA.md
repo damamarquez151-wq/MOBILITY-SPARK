@@ -98,6 +98,7 @@ Cuentas y días (Carlos):
 - `POST /api/auth/login` `{nombre, password}` → `{token, rol, nombre}`.
 - `GET /api/usuarios/jefes` → `[{id, nombre}]` (monitorista y admin): los jefes de servicio para elegir en "Nuevo día".
 - `POST /api/jornadas` `{jefes: [usuario_id, …]}` → abre la jornada de hoy (monitorista). Si ya existe, responde esa misma jornada (200) en lugar de crear otra o dar error: así un doble clic o una página recargada no confunden a la monitorista. `PATCH /api/jornadas/{id}` `{jefes: [usuario_id, …]}` → cambia qué jefes la ven (p. ej. autorizar a otro a media jornada). `GET /api/jornadas/hoy` → la jornada abierta (o 404). `GET /api/jornadas` (historial, admin) · `GET /api/jornadas/{id}/csv`.
+- `POST /api/jornadas/{id}/cerrar` (monitorista de hoy o admin) → la jornada queda `cerrada` y ya no se captura (409 en viajes y checadas); se cierra a las 22:30. `POST /api/jornadas/{id}/reabrir` (solo admin, antes de las 4:00 del día siguiente) → vuelve a `abierta`. Si la de hoy está cerrada, `GET /api/jornadas/hoy` responde 404 "El día de hoy ya se cerró".
 
 Checadas (Jesús):
 - `POST /api/viajes` `{jornada_id, sentido_id, eco, origen?, salida: "HH:MM"}` → crea el viaje y sus checadas vacías con su hora programada; responde la FILA completa (forma de abajo). 422 si el origen no es válido para el sentido o si es una combi fuera de un viaje BACHO.
