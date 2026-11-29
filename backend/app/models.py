@@ -170,6 +170,9 @@ class Checada(Base):
     color_manual: Mapped[Optional[str]] = mapped_column(String(10))
     capturada_por: Mapped[Optional[int]] = mapped_column(ForeignKey("usuario.id"))
     capturada_en: Mapped[Optional[datetime]] = mapped_column(ConZona)
+    # Quién y cuándo puso o quitó el amarillo a mano (sale en el informe de turno; Damaris, 29 nov).
+    color_manual_por: Mapped[Optional[int]] = mapped_column(ForeignKey("usuario.id"))
+    color_manual_en: Mapped[Optional[datetime]] = mapped_column(ConZona)
 
 
 class SolicitudColor(Base):

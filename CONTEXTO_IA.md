@@ -36,7 +36,7 @@ backend/app/models.py            # tablas (Carlos)
 backend/app/seguridad.py         # login, token, usuario_actual(), requiere_rol(), puede_ver_jornada() (Carlos)
 backend/app/motor/calculo.py     # hora programada, delta, amarillo (Jesús; núcleo del negocio, sin BD)
 backend/app/routers/             # auth.py y jornadas.py (Carlos) · checadas.py y solicitudes.py (Jesús)
-                                 # informe.py (Damaris/Carlos) · ingesta.py (FASE 2, no se toca)
+                                 # informe.py (Jesús) · ingesta.py (FASE 2, no se toca)
 frontend/                        # index.html, js/, css/, demo/ (Lili)
 datos/                           # CSV semilla: paradas, tiempos (sin datos personales)
 scripts/                         # crear_tablas.py, cargar_datos.py (Carlos), simulador.py (FASE 2)
@@ -69,10 +69,11 @@ docs/                            # decisiones, cambio de alcance, evidencias de 
 - `jornada_acceso(jornada_id, usuario_id)` — NUEVA (propuesta de Carlos), único (jornada_id, usuario_id). Jefes de servicio que la monitorista autorizó a ver ese día. Regla: un jefe ve la jornada solo si está en `jornada_acceso` Y antes de las 4:00 del día siguiente; el admin ve todas (historial); la monitorista ve solo la jornada abierta de hoy.
 - `viaje(id, jornada_id, sentido_id, unidad_id, origen, hora_salida_programada, hora_salida_real?, rol_viaje_id?, sin_confirmar)` — CAMBIA: + `jornada_id`. Una fila de la tabla tipo Excel. La salida la avisa el checador ("eco 24 10:32") y la captura la monitorista (`POST /api/viajes`). `hora_salida_real` y `sin_confirmar` son de FASE 2 (GPS) y quedan opcionales. `origen` sale de una lista cerrada: IDA {C, H, I, BACHO, OTRO}, REGRESO {NORMAL, H, I, BACHO, CEBADA, OTRO}; por defecto C (ida) y NORMAL (regreso).
 - `posicion(...)` — FASE 2 (GPS). Se conserva.
-- `checada(id, viaje_id, parada_id, hora_programada?, hora_real?, delta_min?, amarillo_auto, color_manual?, capturada_por?, capturada_en?)` — único (viaje_id, parada_id). CAMBIA:
+- `checada(id, viaje_id, parada_id, hora_programada?, hora_real?, delta_min?, amarillo_auto, color_manual?, capturada_por?, capturada_en?, color_manual_por?, color_manual_en?)` — único (viaje_id, parada_id). CAMBIA:
   - `hora_real` ahora es OPCIONAL: al crear el viaje se crea una checada VACÍA por cada punto de control que le toca a su código (con su `hora_programada` ya calculada); la monitorista la llena después. Con origen OTRO se crean las de todos los puntos del sentido, sin hora programada.
   - `color_manual` solo acepta `amarillo` o `sin_color` (los pone la monitorista). Verde y gris NO van aquí: llegan por `solicitud_color` aprobada.
   - `capturada_por` (usuario) y `capturada_en` (timestamptz): quién escribió la hora real y cuándo.
+  - `color_manual_por` y `color_manual_en` — NUEVAS (Damaris, 29 nov): quién puso o quitó el amarillo a mano y cuándo; salen en el informe de turno.
 - `solicitud_color(id, tipo[verde|gris], checada_id?, viaje_id?, motivo, estado[pendiente|aprobada|rechazada], pedida_por, pedida_en, resuelta_por?, resuelta_en?, comentario_jefe?)` — NUEVA. Verde = una celda (`checada_id`); gris = todo el viaje (`viaje_id`). Máximo una pendiente por celda o viaje.
 - `nota_turno(id, jornada_id, texto, autor, creada_en)` — NUEVA. Notas libres del informe de turno (p. ej. unidades fuera de geocerca).
 - `usuario(id, nombre, rol[monitorista|jefe_servicio|admin], hash_password)` — CAMBIA el rol. Monitorista = Damaris; jefe de servicio = aprueba; admin = jefe de monitoristas (persona distinta del jefe de servicio).
@@ -111,8 +112,14 @@ Checadas (Jesús):
 - `POST /api/solicitudes` `{tipo: "verde", checada_id, motivo}` o `{tipo: "gris", viaje_id, motivo}` (monitorista) · `GET /api/solicitudes?jornada_id=&estado=pendiente` (jefe, monitorista) · `PATCH /api/solicitudes/{id}` `{decision: "aprobar"|"rechazar", comentario?}` (solo jefe_servicio).
 - `GET /api/pronostico?jornada_id=` (nivel 3) → `[{viaje_id, eco, punto, delta_pronosticado}]`.
 
-Informe (Damaris con ayuda / Carlos):
-- `GET /api/informe?jornada_id=` → unidades en amarillo, verde y gris del día + notas. `POST /api/notas` `{jornada_id, texto}`.
+Informe de turno (Jesús). UNO POR TURNO Y POR PERSONA (Damaris, 29 nov):
+- Turnos: mañana 5:00–11:30, tarde 11:30–18:00, noche 18:00–22:30; cámaras mañana 5:30–12:30 y cámaras tarde 12:30–20:00. `GET /api/informe/turnos` → `{turnos: [{clave, nombre, inicio, fin}], actual}` (las de cámaras entran como monitorista, por eso el turno se elige de la lista).
+- `GET /api/informe?jornada_id=&turno=&usuario_id=` → el informe de UNA persona en UN turno (sin `turno`, el actual). La monitorista solo ve el suyo; el jefe autorizado y el admin eligen `usuario_id`. Responde `{jornada_id, fecha, turno, usuario, amarillo: [{viaje_id, eco, sentido, salida, puntos}], amarillo_quitado: [{viaje_id, checada_id, eco, sentido, salida, punto, delta_min, hora, por}], verde: [solicitud], gris: [solicitud], notas: [{nota_id, texto, hora, autor}], texto_whatsapp}`.
+  - Parte automática: lo que ESA persona marcó dentro del turno: amarillos de las horas que capturó y los que puso a mano (si el verde se aprobó, sale en verde); `amarillo_quitado`: los que quitó a mano, con la hora y el usuario; y los verdes y grises que pidió (pendientes o aprobados, no los rechazados). Se usa `capturada_por`/`capturada_en`, `color_manual_por`/`color_manual_en` y `pedida_por`/`pedida_en`. Cuenta la sesión con la que se hizo cada cosa (los turnos son rolados).
+  - Un inicio de sesión por error no ensucia el informe: el informe se arma con lo que se capturó o pidió, no con los inicios de sesión.
+  - Parte libre: `POST /api/notas` `{jornada_id, texto}` (monitorista; p. ej. unidades fuera de geocerca) · `DELETE /api/notas/{id}` (solo la autora, con el día abierto).
+  - `texto_whatsapp`: texto de apoyo con el formato de la hoja "Informe de Turno" del Excel ("Se marcaron por tiempo de más las sig. unidades: 85 2045 …").
+  - La monitorista saca su informe ANTES de cerrar el día (con el día cerrado solo lo ve el admin).
 
 FASE 2 (en el repo, no usar en la entrega): `GET|POST /api/osmand`, `POST /api/posiciones`.
 
