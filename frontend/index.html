@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobility Spark · Checadas</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header>
+    <img src="img/logo.jpg" alt="Mobility Spark">
+    <div>
+      <h1>Checadas</h1>
+      <p>Ruta 04 · Huixquilucan ↔ Toreo</p>
+    </div>
+    <div class="usuario">
+      <span id="nombre-usuario"></span>
+      <button id="boton-salir" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Pestañas, como las hojas del Excel -->
+    <div class="barra">
+      <div class="pestanas" role="tablist">
+        <button id="pestana-checadas" class="pestana" type="button" role="tab">Checadas</button>
+        <button id="pestana-tiempos" class="pestana" type="button" role="tab">Tiempos</button>
+      </div>
+      <p id="estado">Cargando datos…</p>
+    </div>
+    <p class="ayuda" id="ayuda-menu">Clic derecho sobre los minutos para poner o quitar amarillo, o pedir verde/gris al jefe.</p>
+
+    <div id="tablas" class="tablas">
+    <!-- ===== IDA ===== -->
+    <section class="sentido">
+      <h2 id="titulo-ida"></h2>
+      <form id="form-ida" class="form-viaje">
+        <label>Eco
+          <input name="eco" size="5" autocomplete="off">
+        </label>
+        <label>Origen
+          <select name="origen">
+            <option>C</option>
+            <option>H</option>
+            <option>I</option>
+            <option>BACHO</option>
+            <option>OTRO</option>
+          </select>
+        </label>
+        <label>Salida
+          <input name="salida" size="5" maxlength="5" placeholder="1432" inputmode="numeric" autocomplete="off">
+        </label>
+        <button type="submit">Agregar viaje</button>
+        <span class="mensaje" id="mensaje-ida"></span>
+      </form>
+      <table id="tabla-ida"></table>
+    </section>
+
+    <!-- ===== REGRESO ===== -->
+    <section class="sentido">
+      <h2 id="titulo-regreso"></h2>
+      <form id="form-regreso" class="form-viaje">
+        <label>Eco
+          <input name="eco" size="5" autocomplete="off">
+        </label>
+        <label>Origen
+          <select name="origen">
+            <option>NORMAL</option>
+            <option>H</option>
+            <option>I</option>
+            <option>BACHO</option>
+            <option>CEBADA</option>
+            <option>OTRO</option>
+          </select>
+        </label>
+        <label>Salida
+          <input name="salida" size="5" maxlength="5" placeholder="1432" inputmode="numeric" autocomplete="off">
+        </label>
+        <button type="submit">Agregar viaje</button>
+        <span class="mensaje" id="mensaje-regreso"></span>
+      </form>
+      <table id="tabla-regreso"></table>
+    </section>
+    </div>
+  </main>
+
+  <!-- Menú que sale con clic derecho en una celda -->
+  <div id="menu-celda" class="menu-celda" role="menu" hidden>
+    <button type="button" role="menuitem" data-accion="amarillo">Poner amarillo</button>
+    <button type="button" role="menuitem" data-accion="verde">Pedir verde (tráfico)…</button>
+    <button type="button" role="menuitem" data-accion="gris">Pedir gris para todo el viaje…</button>
+  </div>
+
+  <!-- Ventanita para escribir el motivo del verde o del gris -->
+  <dialog id="dialogo-motivo">
+    <form method="dialog">
+      <h3 id="dialogo-titulo">Pedir verde</h3>
+      <p id="dialogo-detalle"></p>
+      <label>Motivo (lo verá el jefe de servicio)
+        <textarea name="motivo" rows="3" maxlength="300" required></textarea>
+      </label>
+      <div class="dialogo-botones">
+        <button value="cancelar" formnovalidate>Cancelar</button>
+        <button value="enviar" class="principal">Enviar al jefe</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/sesion.js"></script>
+  <script src="js/checadas.js"></script>
+</body>
+</html>
