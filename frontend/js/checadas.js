@@ -1,30 +1,59 @@
-// De dónde salen los datos.
-// Hoy: el archivo de ejemplo. Cuando Jesús termine: su servidor (solo cambia esta línea).
-const URL_DATOS = "demo/checadas_demo.json";
+// =====================================================================
+//  Mobility Spark · Pantalla de checadas
+//  El MISMO código dibuja las dos tablas (ida y regreso).
+// =====================================================================
+
+// Configuración de cada sentido. Todo lo que cambia entre ida y regreso vive aquí.
+//   url:     de dónde salen los datos. Hoy: archivos de ejemplo.
+//            Cuando Jesús termine: GET /api/checadas?jornada_id=…&sentido_id=…
+//   minutos: TEMPORAL, solo mientras no está el servidor (ver "Agregar viaje").
+const SENTIDOS = {
+  ida: {
+    url: "demo/checadas_demo.json",
+    minutos: {
+      C: { manana: [6, 13, 20, 22, 25, 32, 38, 40], tarde: [8, 15, 23, 26, 30, 36, 42, 44] },
+    },
+  },
+  regreso: {
+    url: "demo/checadas_regreso_demo.json",
+    minutos: {
+      NORMAL: { manana: [6, 16, 22, 30, 37, 41, 50], tarde: [8, 18, 24, 32, 39, 43, 52] },
+      H: { manana: [6, 16, 22, 30, 37, 41, 50], tarde: [8, 18, 24, 32, 39, 43, 52] },
+      I: { manana: [6, 16, 22, 30, 37, 41, 50], tarde: [8, 18, 24, 32, 39, 43, 52] },
+    },
+  },
+};
 
 // Qué se ve en las celdas:
 //   "horas"       = la hora real, y se puede CAPTURAR (como la hoja CHECADAS del Excel)
 //   "diferencias" = minutos tarde (+) o adelantado (−), solo lectura (como la hoja TIEMPOS)
 let modo = "horas";
 
-// Guardamos los últimos datos para poder redibujar sin volver a pedirlos.
-let ultimosDatos = null;
+// Los datos de cada tabla, guardados para redibujar sin volver a pedirlos.
+// Queda así: { ida: {…datos…}, regreso: {…datos…} }
+const datosPorSentido = {};
 
 // Colores que puede traer una celda (los mismos que usa el Excel de Damaris).
 const COLORES_VALIDOS = ["amarillo", "verde", "gris"];
 
-// 1) Ir por los datos y, cuando lleguen, dibujar la tabla.
-async function cargarChecadas() {
+// ---------- 1) Cargar ----------
+
+// Pide los datos de UN sentido y dibuja su tabla.
+async function cargarSentido(clave) {
+  const respuesta = await fetch(SENTIDOS[clave].url);
+  if (!respuesta.ok) {
+    throw new Error("el servidor respondió " + respuesta.status + " (" + clave + ")");
+  }
+  datosPorSentido[clave] = await respuesta.json();
+  dibujarTabla(clave);
+}
+
+// Pide los dos sentidos al mismo tiempo.
+async function cargarTodo() {
   const estado = document.getElementById("estado");
   try {
-    const respuesta = await fetch(URL_DATOS);
-    if (!respuesta.ok) {
-      throw new Error("el servidor respondió " + respuesta.status);
-    }
-    const datos = await respuesta.json();
-    ultimosDatos = datos;
-    dibujarTabla(datos, "tabla-ida", "titulo-ida");
-    estado.textContent = "Datos del " + datos.fecha;
+    await Promise.all(Object.keys(SENTIDOS).map(cargarSentido));
+    estado.textContent = "Datos del " + datosPorSentido.ida.fecha;
   } catch (error) {
     estado.textContent = "No se pudieron cargar los datos: " + error.message;
   }
@@ -43,6 +72,12 @@ function textoDiferencia(delta) {
 function aMinutos(hhmm) {
   const [horas, minutos] = hhmm.split(":").map(Number);
   return horas * 60 + minutos;
+}
+
+// "14:00" + 8 → "14:08"
+function sumarMinutos(hhmm, minutos) {
+  const total = (aMinutos(hhmm) + minutos) % 1440;
+  return String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
 }
 
 // Lo que escribe Damaris → hora "HH:MM".
@@ -67,7 +102,7 @@ function textoDetalle(checada) {
     " · " + textoDiferencia(checada.delta_min) + " min";
 }
 
-// ---------- Captura ----------
+// ---------- 2) Captura ----------
 
 // HOY: guarda solo en la pantalla y calcula la diferencia aquí.
 // MAÑANA: aquí va el PATCH /api/checadas/{id} de Jesús, y el servidor
@@ -107,13 +142,14 @@ function bajarAlSiguiente(entrada) {
   if (destino) destino.focus();
 }
 
-// ---------- Dibujar ----------
+// ---------- 3) Dibujar ----------
 
-// 2) Armar la tabla: encabezado + una fila por viaje.
-function dibujarTabla(datos, idTabla, idTitulo) {
-  document.getElementById(idTitulo).textContent = datos.sentido;
+// Arma la tabla de un sentido ("ida" o "regreso").
+function dibujarTabla(clave) {
+  const datos = datosPorSentido[clave];
+  document.getElementById("titulo-" + clave).textContent = datos.sentido;
 
-  const tabla = document.getElementById(idTabla);
+  const tabla = document.getElementById("tabla-" + clave);
   tabla.innerHTML = "";
 
   // Encabezado
@@ -170,26 +206,17 @@ function dibujarTabla(datos, idTabla, idTitulo) {
   }
 }
 
-// ---------- Agregar viaje ----------
+// ---------- 4) Agregar viaje ----------
 
 // TEMPORAL: solo mientras no está el servidor de Jesús.
-// Minutos de origen C en la ida (CONTEXTO_IA.md). Los demás orígenes quedan sin hora programada.
-// MAÑANA se borra este bloque y se usa POST /api/viajes, que calcula todo en el servidor.
-const MINUTOS_C = {
-  manana: [6, 13, 20, 22, 25, 32, 38, 40], // salidas de 4:00 a 8:59
-  tarde: [8, 15, 23, 26, 30, 36, 42, 44],  // salidas de 9:00 a 23:59
-};
-
-// "14:00" + 8 → "14:08"
-function sumarMinutos(hhmm, minutos) {
-  const total = (aMinutos(hhmm) + minutos) % 1440;
-  return String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
-}
-
-// Arma una fila nueva con la misma forma que manda el servidor.
-function crearFilaTemporal(datos, eco, origen, salida) {
+// Arma una fila nueva con la misma forma que manda el servidor, con los minutos
+// de SENTIDOS[clave].minutos. Los orígenes que no están ahí quedan sin hora programada.
+// MAÑANA se borra y se usa POST /api/viajes, que calcula todo en el servidor.
+function crearFilaTemporal(clave, eco, origen, salida) {
+  const datos = datosPorSentido[clave];
   const minutosSalida = aMinutos(salida);
   const franja = (minutosSalida >= 4 * 60 && minutosSalida < 9 * 60) ? "manana" : "tarde";
+  const tabla = SENTIDOS[clave].minutos[origen]; // undefined si el origen no está en la lista
   const fila = {
     viaje_id: Date.now(), // un número único de mentira
     eco: eco,
@@ -202,7 +229,7 @@ function crearFilaTemporal(datos, eco, origen, salida) {
   datos.puntos.forEach((punto, i) => {
     fila.checadas[punto] = {
       checada_id: null,
-      hora_programada: origen === "C" ? sumarMinutos(salida, MINUTOS_C[franja][i]) : null,
+      hora_programada: tabla ? sumarMinutos(salida, tabla[franja][i]) : null,
       hora_real: null,
       delta_min: null,
       color: null,
@@ -213,11 +240,11 @@ function crearFilaTemporal(datos, eco, origen, salida) {
 }
 // FIN DE LO TEMPORAL
 
-// Cuando Damaris da "Agregar viaje" (o Enter dentro del formulario).
-document.getElementById("form-ida").addEventListener("submit", (evento) => {
+// Cuando Damaris da "Agregar viaje" (o Enter dentro del formulario) en una tabla.
+function agregarViaje(evento, clave) {
   evento.preventDefault(); // sin esto, el navegador recargaría la página
   const formulario = evento.target;
-  const mensaje = document.getElementById("mensaje-ida");
+  const mensaje = document.getElementById("mensaje-" + clave);
 
   const eco = formulario.eco.value.trim();
   const origen = formulario.origen.value;
@@ -231,33 +258,41 @@ document.getElementById("form-ida").addEventListener("submit", (evento) => {
     mensaje.textContent = "Escribe la salida así: 1432 o 14:32.";
     return;
   }
-  if (!ultimosDatos) return; // los datos aún no llegan
+  const datos = datosPorSentido[clave];
+  if (!datos) return; // los datos aún no llegan
 
   // MAÑANA: aquí va await POST /api/viajes, que responde la fila ya calculada.
-  const fila = crearFilaTemporal(ultimosDatos, eco, origen, salida);
+  const fila = crearFilaTemporal(clave, eco, origen, salida);
 
-  ultimosDatos.filas.push(fila);
-  ultimosDatos.filas.sort((a, b) => aMinutos(a.salida) - aMinutos(b.salida)); // orden por salida
-  dibujarTabla(ultimosDatos, "tabla-ida", "titulo-ida");
+  datos.filas.push(fila);
+  datos.filas.sort((a, b) => aMinutos(a.salida) - aMinutos(b.salida)); // orden por salida
+  dibujarTabla(clave);
 
   mensaje.textContent = "Viaje " + eco + " de las " + salida + " agregado.";
   formulario.eco.value = "";
   formulario.salida.value = "";
   formulario.eco.focus(); // lista para el siguiente viaje
-});
+}
 
-// Al volver a escribir en el formulario, se borra el aviso anterior.
-document.getElementById("form-ida").addEventListener("input", () => {
-  document.getElementById("mensaje-ida").textContent = "";
-});
+// ---------- 5) Conectar botones y formularios ----------
 
-// 3) El botón cambia entre "horas" y "diferencias" y redibuja.
+// Cada formulario ("form-ida", "form-regreso") usa la misma función con su clave.
+for (const clave of Object.keys(SENTIDOS)) {
+  const formulario = document.getElementById("form-" + clave);
+  formulario.addEventListener("submit", (evento) => agregarViaje(evento, clave));
+  // Al volver a escribir en el formulario, se borra el aviso anterior.
+  formulario.addEventListener("input", () => {
+    document.getElementById("mensaje-" + clave).textContent = "";
+  });
+}
+
+// El botón cambia entre "horas" y "diferencias" y redibuja las dos tablas.
 document.getElementById("boton-modo").addEventListener("click", () => {
   modo = (modo === "horas") ? "diferencias" : "horas";
   document.getElementById("boton-modo").textContent =
     (modo === "horas") ? "Ver diferencias" : "Ver horas";
-  if (ultimosDatos) dibujarTabla(ultimosDatos, "tabla-ida", "titulo-ida");
+  for (const clave of Object.keys(datosPorSentido)) dibujarTabla(clave);
 });
 
-// 4) Arrancar en cuanto cargue la página.
-cargarChecadas();
+// ---------- 6) Arrancar ----------
+cargarTodo();

@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mobility Spark · Checadas</title>
-    <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
-    <header>
+  <header>
     <img src="img/logo.jpg" alt="Mobility Spark">
     <div>
       <h1>Checadas</h1>
@@ -15,15 +15,16 @@
     </div>
   </header>
 
-    <main>
+  <main>
     <p id="estado">Cargando datos…</p>
-        <div class="barra">
+    <div class="barra">
       <button id="boton-modo" type="button">Ver diferencias</button>
     </div>
 
-    <section>
+    <!-- ===== IDA ===== -->
+    <section class="sentido">
       <h2 id="titulo-ida"></h2>
-            <form id="form-ida" class="form-viaje">
+      <form id="form-ida" class="form-viaje">
         <label>Eco
           <input name="eco" size="5" autocomplete="off">
         </label>
@@ -37,12 +38,38 @@
           </select>
         </label>
         <label>Salida
-            <input name="salida" size="5" maxlength="5" placeholder="1432" inputmode="numeric" autocomplete="off">
+          <input name="salida" size="5" maxlength="5" placeholder="1432" inputmode="numeric" autocomplete="off">
         </label>
         <button type="submit">Agregar viaje</button>
         <span class="mensaje" id="mensaje-ida"></span>
       </form>
       <table id="tabla-ida"></table>
+    </section>
+
+    <!-- ===== REGRESO ===== -->
+    <section class="sentido">
+      <h2 id="titulo-regreso"></h2>
+      <form id="form-regreso" class="form-viaje">
+        <label>Eco
+          <input name="eco" size="5" autocomplete="off">
+        </label>
+        <label>Origen
+          <select name="origen">
+            <option>NORMAL</option>
+            <option>H</option>
+            <option>I</option>
+            <option>BACHO</option>
+            <option>CEBADA</option>
+            <option>OTRO</option>
+          </select>
+        </label>
+        <label>Salida
+          <input name="salida" size="5" maxlength="5" placeholder="1432" inputmode="numeric" autocomplete="off">
+        </label>
+        <button type="submit">Agregar viaje</button>
+        <span class="mensaje" id="mensaje-regreso"></span>
+      </form>
+      <table id="tabla-regreso"></table>
     </section>
   </main>
 

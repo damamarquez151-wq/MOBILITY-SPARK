@@ -1,0 +1,45 @@
+{
+  "jornada_id": 1,
+  "sentido_id": 2,
+  "sentido": "Toreo→Huixquilucan",
+  "fecha": "2026-11-27",
+  "puntos": ["CALLE 3", "L. LINDA", "CUARTOS", "CEBADA", "MAQUINAS", "OFICINA", "ARCOS"],
+  "filas": [
+    {
+      "viaje_id": 5, "eco": "50", "origen": "NORMAL", "salida": "14:05", "color_viaje": null, "solicitud_pendiente": null,
+      "checadas": {
+        "CALLE 3": { "checada_id": 201, "hora_programada": "14:13", "hora_real": "14:14", "delta_min": 1, "color": null, "solicitud_pendiente": null },
+        "L. LINDA": { "checada_id": 202, "hora_programada": "14:23", "hora_real": "14:25", "delta_min": 2, "color": null, "solicitud_pendiente": null },
+        "CUARTOS": { "checada_id": 203, "hora_programada": "14:29", "hora_real": "14:31", "delta_min": 2, "color": null, "solicitud_pendiente": null },
+        "CEBADA": { "checada_id": 204, "hora_programada": "14:37", "hora_real": "14:38", "delta_min": 1, "color": null, "solicitud_pendiente": null },
+        "MAQUINAS": { "checada_id": 205, "hora_programada": "14:44", "hora_real": "14:46", "delta_min": 2, "color": null, "solicitud_pendiente": null },
+        "OFICINA": { "checada_id": 206, "hora_programada": "14:48", "hora_real": "14:50", "delta_min": 2, "color": null, "solicitud_pendiente": null },
+        "ARCOS": { "checada_id": 207, "hora_programada": "14:57", "hora_real": "14:58", "delta_min": 1, "color": null, "solicitud_pendiente": null }
+      }
+    },
+    {
+      "viaje_id": 6, "eco": "121", "origen": "NORMAL", "salida": "14:20", "color_viaje": null, "solicitud_pendiente": null,
+      "checadas": {
+        "CALLE 3": { "checada_id": 208, "hora_programada": "14:28", "hora_real": "14:30", "delta_min": 2, "color": null, "solicitud_pendiente": null },
+        "L. LINDA": { "checada_id": 209, "hora_programada": "14:38", "hora_real": "14:44", "delta_min": 6, "color": "amarillo", "solicitud_pendiente": null },
+        "CUARTOS": { "checada_id": 210, "hora_programada": "14:44", "hora_real": "14:49", "delta_min": 5, "color": null, "solicitud_pendiente": null },
+        "CEBADA": { "checada_id": 211, "hora_programada": "14:52", "hora_real": "14:56", "delta_min": 4, "color": null, "solicitud_pendiente": null },
+        "MAQUINAS": { "checada_id": 212, "hora_programada": "14:59", "hora_real": "15:03", "delta_min": 4, "color": null, "solicitud_pendiente": null },
+        "OFICINA": { "checada_id": 213, "hora_programada": "15:03", "hora_real": "15:06", "delta_min": 3, "color": null, "solicitud_pendiente": null },
+        "ARCOS": { "checada_id": 214, "hora_programada": "15:12", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null }
+      }
+    },
+    {
+      "viaje_id": 7, "eco": "99", "origen": "H", "salida": "14:35", "color_viaje": null, "solicitud_pendiente": null,
+      "checadas": {
+        "CALLE 3": { "checada_id": 215, "hora_programada": "14:43", "hora_real": "14:43", "delta_min": 0, "color": null, "solicitud_pendiente": null },
+        "L. LINDA": { "checada_id": 216, "hora_programada": "14:53", "hora_real": "14:55", "delta_min": 2, "color": null, "solicitud_pendiente": null },
+        "CUARTOS": { "checada_id": 217, "hora_programada": "14:59", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
+        "CEBADA": { "checada_id": 218, "hora_programada": "15:07", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
+        "MAQUINAS": { "checada_id": 219, "hora_programada": "15:14", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
+        "OFICINA": { "checada_id": 220, "hora_programada": "15:18", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
+        "ARCOS": { "checada_id": 221, "hora_programada": "15:27", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null }
+      }
+    }
+  ]
+}

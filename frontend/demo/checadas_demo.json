@@ -6,55 +6,55 @@
   "puntos": ["ELEKTRA", "EDAYO", "MIRADOR", "ARCOS", "BACHO", "OFICINA", "MAQUINAS", "CANOA"],
   "filas": [
     {
-      "viaje_id": 1, "eco": 39, "origen": "C", "salida": "14:00", "color_viaje": null, "solicitud_pendiente": null,
+      "viaje_id": 1, "eco": "39", "origen": "C", "salida": "14:00", "color_viaje": null, "solicitud_pendiente": null,
       "checadas": {
-        "ELEKTRA": { "checada_id": 1, "hora_programada": "14:08", "hora_real": "14:09", "delta_min": 1, "color": null, "solicitud_pendiente": null },
-        "EDAYO": { "checada_id": 2, "hora_programada": "14:15", "hora_real": "14:16", "delta_min": 1, "color": null, "solicitud_pendiente": null },
-        "MIRADOR": { "checada_id": 3, "hora_programada": "14:23", "hora_real": "14:25", "delta_min": 2, "color": null, "solicitud_pendiente": null },
-        "ARCOS": { "checada_id": 4, "hora_programada": "14:26", "hora_real": "14:28", "delta_min": 2, "color": "verde", "solicitud_pendiente": null },
-        "BACHO": { "checada_id": 5, "hora_programada": "14:30", "hora_real": "14:33", "delta_min": 3, "color": null, "solicitud_pendiente": null },
-        "OFICINA": { "checada_id": 6, "hora_programada": "14:36", "hora_real": "14:38", "delta_min": 2, "color": null, "solicitud_pendiente": null },
-        "MAQUINAS": { "checada_id": 7, "hora_programada": "14:42", "hora_real": "14:44", "delta_min": 2, "color": null, "solicitud_pendiente": null },
-        "CANOA": { "checada_id": 8, "hora_programada": "14:44", "hora_real": "14:45", "delta_min": 1, "color": null, "solicitud_pendiente": null }
+        "ELEKTRA": { "checada_id": 101, "hora_programada": "14:08", "hora_real": "14:09", "delta_min": 1, "color": null, "solicitud_pendiente": null },
+        "EDAYO": { "checada_id": 102, "hora_programada": "14:15", "hora_real": "14:16", "delta_min": 1, "color": null, "solicitud_pendiente": null },
+        "MIRADOR": { "checada_id": 103, "hora_programada": "14:23", "hora_real": "14:25", "delta_min": 2, "color": null, "solicitud_pendiente": null },
+        "ARCOS": { "checada_id": 104, "hora_programada": "14:26", "hora_real": "14:28", "delta_min": 2, "color": "verde", "solicitud_pendiente": null },
+        "BACHO": { "checada_id": 105, "hora_programada": "14:30", "hora_real": "14:33", "delta_min": 3, "color": null, "solicitud_pendiente": null },
+        "OFICINA": { "checada_id": 106, "hora_programada": "14:36", "hora_real": "14:38", "delta_min": 2, "color": null, "solicitud_pendiente": null },
+        "MAQUINAS": { "checada_id": 107, "hora_programada": "14:42", "hora_real": "14:44", "delta_min": 2, "color": null, "solicitud_pendiente": null },
+        "CANOA": { "checada_id": 108, "hora_programada": "14:44", "hora_real": "14:45", "delta_min": 1, "color": null, "solicitud_pendiente": null }
       }
     },
     {
-      "viaje_id": 2, "eco": 264, "origen": "C", "salida": "14:12", "color_viaje": null, "solicitud_pendiente": null,
+      "viaje_id": 2, "eco": "264", "origen": "C", "salida": "14:12", "color_viaje": null, "solicitud_pendiente": null,
       "checadas": {
-        "ELEKTRA": { "checada_id": 9, "hora_programada": "14:20", "hora_real": "14:22", "delta_min": 2, "color": null, "solicitud_pendiente": null },
-        "EDAYO": { "checada_id": 10, "hora_programada": "14:27", "hora_real": "14:32", "delta_min": 5, "color": "amarillo", "solicitud_pendiente": null },
-        "MIRADOR": { "checada_id": 11, "hora_programada": "14:35", "hora_real": "14:39", "delta_min": 4, "color": null, "solicitud_pendiente": null },
-        "ARCOS": { "checada_id": 12, "hora_programada": "14:38", "hora_real": "14:41", "delta_min": 3, "color": null, "solicitud_pendiente": null },
-        "BACHO": { "checada_id": 13, "hora_programada": "14:42", "hora_real": "14:45", "delta_min": 3, "color": null, "solicitud_pendiente": null },
-        "OFICINA": { "checada_id": 14, "hora_programada": "14:48", "hora_real": "14:52", "delta_min": 4, "color": null, "solicitud_pendiente": { "solicitud_id": 1, "tipo": "verde" } },
-        "MAQUINAS": { "checada_id": 15, "hora_programada": "14:54", "hora_real": "14:57", "delta_min": 3, "color": null, "solicitud_pendiente": null },
-        "CANOA": { "checada_id": 16, "hora_programada": "14:56", "hora_real": "14:59", "delta_min": 3, "color": null, "solicitud_pendiente": null }
+        "ELEKTRA": { "checada_id": 109, "hora_programada": "14:20", "hora_real": "14:22", "delta_min": 2, "color": null, "solicitud_pendiente": null },
+        "EDAYO": { "checada_id": 110, "hora_programada": "14:27", "hora_real": "14:32", "delta_min": 5, "color": "amarillo", "solicitud_pendiente": null },
+        "MIRADOR": { "checada_id": 111, "hora_programada": "14:35", "hora_real": "14:39", "delta_min": 4, "color": null, "solicitud_pendiente": null },
+        "ARCOS": { "checada_id": 112, "hora_programada": "14:38", "hora_real": "14:41", "delta_min": 3, "color": null, "solicitud_pendiente": null },
+        "BACHO": { "checada_id": 113, "hora_programada": "14:42", "hora_real": "14:45", "delta_min": 3, "color": null, "solicitud_pendiente": null },
+        "OFICINA": { "checada_id": 114, "hora_programada": "14:48", "hora_real": "14:52", "delta_min": 4, "color": null, "solicitud_pendiente": { "solicitud_id": 1, "tipo": "verde" } },
+        "MAQUINAS": { "checada_id": 115, "hora_programada": "14:54", "hora_real": "14:57", "delta_min": 3, "color": null, "solicitud_pendiente": null },
+        "CANOA": { "checada_id": 116, "hora_programada": "14:56", "hora_real": "14:59", "delta_min": 3, "color": null, "solicitud_pendiente": null }
       }
     },
     {
-      "viaje_id": 3, "eco": 106, "origen": "C", "salida": "14:24", "color_viaje": null, "solicitud_pendiente": null,
+      "viaje_id": 3, "eco": "106", "origen": "C", "salida": "14:24", "color_viaje": null, "solicitud_pendiente": null,
       "checadas": {
-        "ELEKTRA": { "checada_id": 17, "hora_programada": "14:32", "hora_real": "14:32", "delta_min": 0, "color": null, "solicitud_pendiente": null },
-        "EDAYO": { "checada_id": 18, "hora_programada": "14:39", "hora_real": "14:41", "delta_min": 2, "color": null, "solicitud_pendiente": null },
-        "MIRADOR": { "checada_id": 19, "hora_programada": "14:47", "hora_real": "14:48", "delta_min": 1, "color": null, "solicitud_pendiente": null },
-        "ARCOS": { "checada_id": 20, "hora_programada": "14:50", "hora_real": "14:50", "delta_min": 0, "color": null, "solicitud_pendiente": null },
-        "BACHO": { "checada_id": 21, "hora_programada": "14:54", "hora_real": "14:55", "delta_min": 1, "color": null, "solicitud_pendiente": null },
-        "OFICINA": { "checada_id": 22, "hora_programada": "15:00", "hora_real": "15:00", "delta_min": 0, "color": null, "solicitud_pendiente": null },
-        "MAQUINAS": { "checada_id": 23, "hora_programada": "15:06", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
-        "CANOA": { "checada_id": 24, "hora_programada": "15:08", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null }
+        "ELEKTRA": { "checada_id": 117, "hora_programada": "14:32", "hora_real": "14:32", "delta_min": 0, "color": null, "solicitud_pendiente": null },
+        "EDAYO": { "checada_id": 118, "hora_programada": "14:39", "hora_real": "14:41", "delta_min": 2, "color": null, "solicitud_pendiente": null },
+        "MIRADOR": { "checada_id": 119, "hora_programada": "14:47", "hora_real": "14:48", "delta_min": 1, "color": null, "solicitud_pendiente": null },
+        "ARCOS": { "checada_id": 120, "hora_programada": "14:50", "hora_real": "14:50", "delta_min": 0, "color": null, "solicitud_pendiente": null },
+        "BACHO": { "checada_id": 121, "hora_programada": "14:54", "hora_real": "14:55", "delta_min": 1, "color": null, "solicitud_pendiente": null },
+        "OFICINA": { "checada_id": 122, "hora_programada": "15:00", "hora_real": "15:00", "delta_min": 0, "color": null, "solicitud_pendiente": null },
+        "MAQUINAS": { "checada_id": 123, "hora_programada": "15:06", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
+        "CANOA": { "checada_id": 124, "hora_programada": "15:08", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null }
       }
     },
     {
-      "viaje_id": 4, "eco": 72, "origen": "C", "salida": "14:36", "color_viaje": null, "solicitud_pendiente": null,
+      "viaje_id": 4, "eco": "72", "origen": "C", "salida": "14:36", "color_viaje": null, "solicitud_pendiente": null,
       "checadas": {
-        "ELEKTRA": { "checada_id": 25, "hora_programada": "14:44", "hora_real": "14:43", "delta_min": -1, "color": null, "solicitud_pendiente": null },
-        "EDAYO": { "checada_id": 26, "hora_programada": "14:51", "hora_real": "14:51", "delta_min": 0, "color": null, "solicitud_pendiente": null },
-        "MIRADOR": { "checada_id": 27, "hora_programada": "14:59", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
-        "ARCOS": { "checada_id": 28, "hora_programada": "15:02", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
-        "BACHO": { "checada_id": 29, "hora_programada": "15:06", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
-        "OFICINA": { "checada_id": 30, "hora_programada": "15:12", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
-        "MAQUINAS": { "checada_id": 31, "hora_programada": "15:18", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
-        "CANOA": { "checada_id": 32, "hora_programada": "15:20", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null }
+        "ELEKTRA": { "checada_id": 125, "hora_programada": "14:44", "hora_real": "14:43", "delta_min": -1, "color": null, "solicitud_pendiente": null },
+        "EDAYO": { "checada_id": 126, "hora_programada": "14:51", "hora_real": "14:51", "delta_min": 0, "color": null, "solicitud_pendiente": null },
+        "MIRADOR": { "checada_id": 127, "hora_programada": "14:59", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
+        "ARCOS": { "checada_id": 128, "hora_programada": "15:02", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
+        "BACHO": { "checada_id": 129, "hora_programada": "15:06", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
+        "OFICINA": { "checada_id": 130, "hora_programada": "15:12", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
+        "MAQUINAS": { "checada_id": 131, "hora_programada": "15:18", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null },
+        "CANOA": { "checada_id": 132, "hora_programada": "15:20", "hora_real": null, "delta_min": null, "color": null, "solicitud_pendiente": null }
       }
     }
   ]
