@@ -50,6 +50,7 @@
         <button id="pestana-solicitudes" class="pestana" type="button" role="tab">
           Solicitudes <span id="contador-solicitudes" class="contador" hidden>0</span>
         </button>
+        <button id="pestana-informe" class="pestana" type="button" role="tab">Informe</button>
       </div>
       <p id="estado">Cargando datos…</p>
     </div>
@@ -114,6 +115,42 @@
       <h2>Solicitudes pendientes</h2>
       <div id="lista-solicitudes" class="lista-solicitudes"></div>
     </section>
+
+    <!-- ===== INFORME DE TURNO (solo monitorista) ===== -->
+    <section id="panel-informe" class="panel-informe" hidden>
+      <div class="informe-encabezado">
+        <h2>Informe de turno</h2>
+        <label>Turno <select id="informe-turno"></select></label>
+        <button id="boton-actualizar-informe" type="button">Actualizar</button>
+      </div>
+
+      <div id="informe-contenido"></div>
+
+      <section class="informe-seccion">
+        <h3>Fuera de geocerca / notas</h3>
+        <form id="form-nota" class="form-nota">
+          <textarea name="texto" rows="2" maxlength="300" required
+                    placeholder="Ej. eco 205 fuera de geocerca a las 15:40"></textarea>
+          <button type="submit">Agregar nota</button>
+        </form>
+        <ul id="lista-notas" class="lista-informe lista-notas"></ul>
+      </section>
+
+      <section class="informe-seccion">
+        <h3>Texto para WhatsApp</h3>
+        <pre id="texto-whatsapp" class="texto-whatsapp"></pre>
+        <div class="botones">
+          <button id="boton-copiar" type="button">Copiar</button>
+          <button id="boton-whatsapp" type="button" class="principal">Abrir WhatsApp</button>
+        </div>
+      </section>
+
+      <section class="informe-seccion zona-cerrar">
+        <h3>Cerrar el día</h3>
+        <p>Primero manda tu informe: con el día cerrado ya no se puede capturar ni ver el informe.</p>
+        <button id="boton-cerrar-dia" type="button" class="peligro">Cerrar el día</button>
+      </section>
+    </section>
     </div>
   </main>
 
@@ -139,9 +176,23 @@
     </form>
   </dialog>
 
+  <!-- Confirmación para cerrar el día -->
+  <dialog id="dialogo-cerrar">
+    <form method="dialog">
+      <h3>¿Cerrar el día de hoy?</h3>
+      <p>Ya no se podrá capturar, pedir verde o gris, ni ver tu informe. Solo el administrador
+         puede reabrirlo, y solo antes de las 4:00.</p>
+      <div class="dialogo-botones">
+        <button value="cancelar">Cancelar</button>
+        <button value="cerrar" class="peligro">Sí, cerrar el día</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="js/sesion.js"></script>
   <script src="js/jornada.js"></script>
   <script src="js/solicitudes.js"></script>
+  <script src="js/informe.js"></script>
   <script src="js/checadas.js"></script>
 </body>
 </html>

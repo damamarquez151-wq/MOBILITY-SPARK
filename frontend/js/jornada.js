@@ -27,6 +27,12 @@ async function prepararJornada() {
     return jornadaActual;
   }
   if (respuesta.status === 404) {
+    // 404 puede ser "todavía no se abre" o "ya se cerró": el servidor lo dice en "detail".
+    const motivo = await leerError(respuesta);
+    if (motivo.toLowerCase().includes("cerr")) {
+      mostrarAvisoDia(motivo.replace(/\.?$/, ".") + " Si hace falta reabrirlo, pídeselo al administrador antes de las 4:00.");
+      return null;
+    }
     if (sesion.rol === "monitorista") {
       return await mostrarNuevoDia(); // espera a que Damaris abra el día
     }

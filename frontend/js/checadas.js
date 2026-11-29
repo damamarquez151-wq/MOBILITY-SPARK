@@ -43,6 +43,7 @@ const SENTIDOS = {
 //   "checadas" = solo para LLENAR la hora real. Sin colores ni cálculos.
 //   "tiempos"  = hora programada + minutos de más, con colores. Es la que revisa el jefe.
 //   "solicitudes" = verdes y grises esperando al jefe (está en solicitudes.js).
+//   "informe"  = informe de turno de la monitorista (está en informe.js).
 // La monitorista empieza en Checadas; el jefe y el admin, en Tiempos.
 let modo = PUEDE_CAPTURAR ? "checadas" : "tiempos";
 
@@ -583,7 +584,7 @@ for (const clave of Object.keys(SENTIDOS)) {
 // Pestañas Checadas / Tiempos.
 function cambiarPestana(nuevoModo) {
   modo = nuevoModo;
-  for (const nombre of ["checadas", "tiempos", "solicitudes"]) {
+  for (const nombre of ["checadas", "tiempos", "solicitudes", "informe"]) {
     const pestana = document.getElementById("pestana-" + nombre);
     pestana.classList.toggle("activa", nombre === modo);
     pestana.setAttribute("aria-selected", String(nombre === modo));
@@ -591,8 +592,9 @@ function cambiarPestana(nuevoModo) {
   // Checadas: las dos tablas lado a lado. Tiempos: una arriba de otra (son más anchas).
   // Solicitudes: no hay tablas, solo la lista.
   document.getElementById("tablas").classList.toggle("apiladas", modo === "tiempos");
-  document.getElementById("tablas").hidden = (modo === "solicitudes");
+  document.getElementById("tablas").hidden = (modo === "solicitudes" || modo === "informe");
   document.getElementById("panel-solicitudes").hidden = (modo !== "solicitudes");
+  document.getElementById("panel-informe").hidden = (modo !== "informe");
   // Formularios solo en Checadas; la ayuda del clic derecho solo en Tiempos.
   for (const clave of Object.keys(SENTIDOS)) {
     document.getElementById("form-" + clave).hidden = !(PUEDE_CAPTURAR && modo === "checadas");
@@ -601,10 +603,14 @@ function cambiarPestana(nuevoModo) {
   cerrarMenu();
   for (const clave of Object.keys(datosPorSentido)) dibujarTabla(clave);
   if (modo === "solicitudes") dibujarSolicitudes();
+  if (modo === "informe" && jornadaActual) cargarInforme();
 }
 document.getElementById("pestana-checadas").addEventListener("click", () => cambiarPestana("checadas"));
 document.getElementById("pestana-tiempos").addEventListener("click", () => cambiarPestana("tiempos"));
 document.getElementById("pestana-solicitudes").addEventListener("click", () => cambiarPestana("solicitudes"));
+document.getElementById("pestana-informe").addEventListener("click", () => cambiarPestana("informe"));
+// El informe es de quien captura: el jefe y el admin no ven esta pestaña.
+document.getElementById("pestana-informe").hidden = !PUEDE_CAPTURAR;
 
 // ---------- 5b) Actualización automática ----------
 // Cada 30 segundos se vuelven a pedir las tablas, para ver lo que capturan otros
@@ -614,6 +620,7 @@ const CADA_CUANTO_MS = 30000;
 setInterval(async () => {
   if (SIN_SERVIDOR || !jornadaActual) return;
   if (modo === "checadas" && PUEDE_CAPTURAR) return;
+  if (modo === "informe") return; // el informe se actualiza con su botón
   if (!document.getElementById("menu-celda").hidden) return;
   if (document.getElementById("dialogo-motivo").open) return;
   await cargarTodo();
