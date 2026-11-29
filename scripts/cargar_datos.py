@@ -1,7 +1,7 @@
 """Carga los datos fijos de datos/*.csv a la base: ruta, sentidos, paradas, tiempos y unidades.
 
 Se puede correr varias veces: si un dato ya existe lo actualiza, no lo duplica.
-Las unidades que ya existen no se tocan (para no cambiar su estado `activa`).
+De las unidades que ya existen solo se actualiza el `tipo` (no se toca `activa`).
 Uso (desde la raíz del repo): python -m scripts.cargar_datos
 """
 import csv
@@ -89,7 +89,10 @@ def cargar(con):
 
     unidades = leer("unidades.csv")
     for u in unidades:
-        con.execute(text("INSERT INTO unidad (eco) VALUES (:e) ON CONFLICT (eco) DO NOTHING"), {"e": u["eco"]})
+        con.execute(
+            text("INSERT INTO unidad (eco, tipo) VALUES (:e, :t) ON CONFLICT (eco) DO UPDATE SET tipo = excluded.tipo"),
+            {"e": u["eco"], "t": u["tipo"]},
+        )
 
     return {"paradas": len(paradas), "tiempos": len(tiempos), "unidades": len(unidades)}
 
