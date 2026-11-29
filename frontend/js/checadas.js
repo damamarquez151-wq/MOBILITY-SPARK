@@ -72,11 +72,44 @@ async function cargarSentido(clave) {
   dibujarTabla(clave);
 }
 
+// ---------- Pronóstico de la IA (Jesús) ----------
+// GET /api/pronostico?jornada_id=… → {error_promedio_min, pronosticos: [{checada_id, delta_pronosticado,
+// hora_pronosticada, basado_en, …}]}. Solo trae los puntos que les faltan a las unidades en camino.
+// Es un APOYO: si el servidor no lo tiene o falla, la tabla se ve igual que siempre.
+let pronosticos = {};          // {checada_id: pronóstico}
+let errorPromedioIA = null;    // minutos
+
+async function cargarPronostico() {
+  pronosticos = {};
+  if (SIN_SERVIDOR || !jornadaActual) return;
+  try {
+    const respuesta = await pedirConSesion("/api/pronostico?jornada_id=" + jornadaActual.id);
+    if (!respuesta.ok) return; // sin modelo o sin la dirección: no pasa nada
+    const resultado = await respuesta.json();
+    errorPromedioIA = resultado.error_promedio_min;
+    for (const p of resultado.pronosticos) pronosticos[p.checada_id] = p;
+  } catch {
+    // sin pronóstico, la tabla sigue funcionando
+  }
+}
+
+// "Pronóstico IA: llegaría a las 14:52 (+6) · según su última checada · error promedio ±2.8 min"
+function textoPronostico(p) {
+  const base = (p.basado_en === "ultima_checada") ? "según su última checada" : "todavía sin checadas";
+  const error = (errorPromedioIA !== null && errorPromedioIA !== undefined)
+    ? " · error promedio ±" + Number(errorPromedioIA).toFixed(1) + " min" : "";
+  return "Pronóstico IA: llegaría a las " + p.hora_pronosticada + " (" +
+    textoDiferencia(p.delta_pronosticado) + ") · " + base + error;
+}
+
 // Pide los dos sentidos al mismo tiempo.
 async function cargarTodo() {
   const estado = document.getElementById("estado");
   try {
     await Promise.all(Object.keys(SENTIDOS).map(cargarSentido));
+    await cargarPronostico();
+    for (const clave of Object.keys(datosPorSentido)) dibujarTabla(clave); // ya con el pronóstico
+    actualizarLeyendaIA();
     const ahora = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false });
     estado.textContent = textoDelDia() + " · Actualizado " + ahora;
   } catch (error) {
@@ -334,12 +367,19 @@ function dibujarCeldasTiempos(tr, clave, fila, punto, checada) {
 
   celdaProg.textContent = checada.hora_programada ?? "";
   celdaMin.textContent = textoDiferencia(checada.delta_min);
+
+  // Todavía no pasa, pero la IA ya tiene pronóstico: "≈+6" en gris y cursiva.
+  const pronostico = pronosticos[checada.checada_id];
+  if (!checada.hora_real && pronostico) {
+    celdaMin.textContent = "≈" + textoDiferencia(pronostico.delta_pronosticado);
+    celdaMin.classList.add("pronostico");
+  }
   if (checada.delta_min > 0) celdaMin.classList.add("tarde");
   if (checada.delta_min < 0) celdaMin.classList.add("adelantado");
   if (COLORES_VALIDOS.includes(checada.color)) celdaMin.classList.add(checada.color);
   if (checada.solicitud_pendiente) celdaMin.classList.add("pendiente");
   celdaProg.title = textoDetalle(checada);
-  celdaMin.title = textoDetalle(checada);
+  celdaMin.title = (!checada.hora_real && pronostico) ? textoPronostico(pronostico) : textoDetalle(checada);
 
   // Clic derecho sobre los minutos: amarillo / verde / gris (solo la monitorista)
   if (PUEDE_CAPTURAR) {
@@ -581,6 +621,18 @@ for (const clave of Object.keys(SENTIDOS)) {
   });
 }
 
+// La explicación del "≈" solo aparece en Tiempos y cuando hay pronósticos.
+function actualizarLeyendaIA() {
+  const leyenda = document.getElementById("leyenda-ia");
+  const hay = Object.keys(pronosticos).length > 0;
+  leyenda.hidden = !(hay && modo === "tiempos");
+  if (hay) {
+    leyenda.textContent = "≈ = pronóstico de la IA para las unidades en camino" +
+      (errorPromedioIA ? " (se equivoca en promedio ±" + Number(errorPromedioIA).toFixed(1) + " min)" : "") +
+      ". Deja el mouse encima para ver la hora estimada.";
+  }
+}
+
 // Pestañas Checadas / Tiempos.
 function cambiarPestana(nuevoModo) {
   modo = nuevoModo;
@@ -604,6 +656,7 @@ function cambiarPestana(nuevoModo) {
   for (const clave of Object.keys(datosPorSentido)) dibujarTabla(clave);
   if (modo === "solicitudes") dibujarSolicitudes();
   if (modo === "informe" && jornadaActual) cargarInforme();
+  actualizarLeyendaIA();
 }
 document.getElementById("pestana-checadas").addEventListener("click", () => cambiarPestana("checadas"));
 document.getElementById("pestana-tiempos").addEventListener("click", () => cambiarPestana("tiempos"));
