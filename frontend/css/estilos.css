@@ -526,3 +526,54 @@ td.guardando input { opacity: 0.5; }            /* mientras el servidor contesta
 button.peligro { border-color: var(--texto-tarde); color: var(--texto-tarde); }
 button.peligro:hover { background: #FDECEC; }
 dialog button.peligro { background: var(--texto-tarde); color: var(--blanco); }
+
+/* =====================================================================
+   CELULAR Y PANTALLAS CHICAS
+   ===================================================================== */
+
+/* La columna ECO se queda fija al deslizar la tabla de lado (en cualquier pantalla),
+   para no perder de qué unidad es cada número. */
+/* La sombra de -16px tapa el margen de la tarjeta, para que no se asome lo que pasa por debajo. */
+thead tr:first-child th:first-child { position: sticky; left: 0; z-index: 2; box-shadow: -16px 0 0 var(--tarjeta); }
+tbody td:first-child { position: sticky; left: 0; z-index: 1; background: var(--tarjeta); box-shadow: -16px 0 0 var(--tarjeta), 2px 0 0 var(--rejilla); }
+tbody tr:nth-child(even) td:first-child { background: var(--fila-par); }
+tbody tr:hover td:first-child { background: var(--fila-hover); }
+tbody tr.gris td:first-child { background: var(--estado-gris); }
+.sentido h2,
+.form-viaje { position: sticky; left: 0; }   /* el título y el formulario tampoco se van al deslizar */
+
+@media (max-width: 700px) {
+  /* Encabezado en dos renglones: logo y título arriba; botones y "Salir" abajo */
+  header { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; }
+  header img { height: 36px; }
+  header h1 { font-size: 18px; }
+  header p { font-size: 12px; }
+  header .usuario {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .vista { border-right: none; padding-right: 0; }
+  button.chico { padding: 4px 8px; }
+
+  main { padding: 12px 10px 24px; }
+
+  /* Pestañas: si no caben, se deslizan de lado */
+  .barra { gap: 8px; }
+  .pestanas { max-width: 100%; overflow-x: auto; }
+  .pestana { padding: 8px 14px; white-space: nowrap; }
+  #estado { font-size: 13px; }
+
+  .sentido { padding: 10px; border-radius: 10px; }
+  .sentido h2 { font-size: 15px; }
+  table { font-size: 14px; }
+  td { height: 34px; }
+
+  /* Formularios y tarjetas a todo lo ancho */
+  .form-viaje input { width: 72px; }
+  .solicitud .botones button { flex: 1; padding: 10px; }   /* botones grandes para el dedo */
+  .form-nota { flex-direction: column; align-items: stretch; }
+  .informe-encabezado h2 { width: 100%; }
+}
