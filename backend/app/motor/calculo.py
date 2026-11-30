@@ -101,7 +101,7 @@ def _hora_de_busqueda(salida: time) -> time:
 
 
 def minutos_por_parada(tiempos: Iterable[Tiempo], sentido: str, origen: str, salida: time, fecha: date) -> dict:
-    """{parada: minutos} vigentes para el viaje. Vacío para OTRO o fuera de franja (p. ej. CEBADA después de 5:30)."""
+    """{parada: minutos} vigentes para el viaje. Vacío para OTRO o fuera de franja (p. ej. CEBADA después de las 5:52)."""
     if origen == OTRO:
         return {}
     hora = _hora_de_busqueda(salida)

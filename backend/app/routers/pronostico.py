@@ -68,6 +68,11 @@ def pronosticar(jornada_id: int, sentido_id: Optional[int] = None, sesion: Sessi
 
 
 def _del_sentido(sesion: Session, jornada_id: int, sentido: Sentido, ahora, mdl: Modelo) -> list:
+    return [item for item, _ in calcular(sesion, jornada_id, sentido, ahora, mdl)]
+
+
+def calcular(sesion: Session, jornada_id: int, sentido: Sentido, ahora, mdl: Modelo) -> list:
+    """[(pronóstico, momento pronosticado)] de un sentido. También lo usa routers/tramos.py."""
     puntos = _puntos_de_control(sesion, sentido.id)
     nombre = {p.id: p.nombre for p in puntos}
     orden = [p.nombre for p in puntos]
@@ -104,7 +109,8 @@ def _del_sentido(sesion: Session, jornada_id: int, sentido: Sentido, ahora, mdl:
                           trafico(pasadas.get(punto, []), ahora, timedelta(minutes=VENTANA_TRAFICO_MIN)))
             d = mdl.predecir(s)
             programada = a_local(c.hora_programada)
-            salida.append({
+            momento = programada + timedelta(minutes=d)
+            salida.append(({
                 "viaje_id": v.id,
                 "eco": ecos[v.unidad_id],
                 "sentido_id": sentido.id,
@@ -114,7 +120,7 @@ def _del_sentido(sesion: Session, jornada_id: int, sentido: Sentido, ahora, mdl:
                 "punto": punto,
                 "hora_programada": texto_hora(programada),
                 "delta_pronosticado": d,
-                "hora_pronosticada": texto_hora(programada + timedelta(minutes=d)),
+                "hora_pronosticada": texto_hora(momento),
                 "basado_en": "ultima_checada" if delta is not None else "sin_checadas",
-            })
+            }, momento))
     return salida

@@ -72,10 +72,11 @@ def test_datos_invalidos_responden_422(como, base, cambios, texto):
     assert r.status_code == 422 and texto in r.json()["detail"]
 
 
-def test_cebada_despues_de_las_5_30_no_tiene_horario(como, base):
+def test_cebada_despues_de_las_5_52_no_tiene_horario(como, base):
     c = como()
     assert viaje(c, base, "05:30", sentido="regreso", origen="CEBADA").status_code == 201
-    assert viaje(c, base, "05:47", sentido="regreso", origen="CEBADA").status_code == 422
+    assert viaje(c, base, "05:52", sentido="regreso", origen="CEBADA").status_code == 201
+    assert viaje(c, base, "05:55", sentido="regreso", origen="CEBADA").status_code == 422
 
 
 # ---------- Capturar hora real ----------
