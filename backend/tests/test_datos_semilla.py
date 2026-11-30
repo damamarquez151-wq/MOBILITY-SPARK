@@ -73,7 +73,7 @@ def test_franjas_cubren_de_4_a_24_sin_huecos():
         )
     for clave, rangos in franjas.items():
         if clave[1] == "CEBADA":
-            continue  # solo primeras salidas (la última 5:30), ver test_cebada_solo_hasta_las_5_30
+            continue  # solo primeras salidas (la última 5:52), ver test_cebada_solo_hasta_las_5_52
         rangos = sorted(rangos)
         assert rangos[0][0] == a_minutos("04:00"), clave
         assert rangos[-1][1] == a_minutos("24:00"), clave
@@ -111,10 +111,10 @@ def test_codigos_y_puntos_por_codigo():
 
 def test_dos_franjas_mañana_y_tarde():
     franjas = {(t["hora_desde"], t["hora_hasta"]) for t in leer("tiempos_programados.csv")}
-    assert franjas == {("04:00", "09:00"), ("09:00", "24:00"), ("04:00", "24:00"), ("04:00", "05:31")}
+    assert franjas == {("04:00", "09:00"), ("09:00", "24:00"), ("04:00", "24:00"), ("04:00", "05:53")}
 
 
-def test_cebada_solo_hasta_las_5_30():
+def test_cebada_solo_hasta_las_5_52():  # Damaris, 29 nov: la última cebada sale a las 5:52
     cebada = [t for t in leer("tiempos_programados.csv") if t["origen"] == "CEBADA"]
-    assert {(t["hora_desde"], t["hora_hasta"]) for t in cebada} == {("04:00", "05:31")}
+    assert {(t["hora_desde"], t["hora_hasta"]) for t in cebada} == {("04:00", "05:53")}
     assert [int(t["minutos"]) for t in cebada] == [7, 11, 21]

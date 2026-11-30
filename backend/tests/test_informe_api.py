@@ -73,13 +73,12 @@ def test_solo_lo_de_ese_turno(como, base, monkeypatch):
     assert noche["turno"]["clave"] == "noche" and [u["eco"] for u in noche["amarillo"]] == ["264"]
 
 
-def test_turnos_de_camaras(como, base):
+def test_solo_tres_turnos(como, base):
     c = como()
-    _tres_con_amarillo(c, base)  # capturado a las 15:00
-    assert len(_informe(c, base, turno="camaras_tarde").json()["amarillo"]) == 1  # 12:30–20:00
-    assert _informe(c, base, turno="camaras_manana").json()["amarillo"] == []  # 5:30–12:30
     lista = c.get("/api/informe/turnos").json()
-    assert lista["actual"] == "tarde" and len(lista["turnos"]) == 5
+    assert lista["actual"] == "tarde"
+    assert [t["clave"] for t in lista["turnos"]] == ["manana", "tarde", "noche"]
+    assert _informe(c, base, turno="camaras_tarde").status_code == 422  # ya no existen (Damaris, 29 nov)
 
 
 def test_permisos_del_informe(como, base):

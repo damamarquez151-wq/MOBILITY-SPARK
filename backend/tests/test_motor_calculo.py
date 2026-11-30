@@ -102,7 +102,8 @@ def test_puntos_segun_el_codigo(tiempos):
     assert set(minutos_por_parada(tiempos, IDA, "BACHO", time(7, 0), HOY)) == {"ELEKTRA", "EDAYO", "MIRADOR", "ARCOS", "BACHO"}
     assert set(minutos_por_parada(tiempos, REGRESO, "BACHO", time(15, 0), HOY)) == {"CALLE 3", "L. LINDA", "CUARTOS", "CEBADA", "MAQUINAS"}
     assert minutos_por_parada(tiempos, REGRESO, "CEBADA", time(5, 30), HOY) == {"MAQUINAS": 7, "OFICINA": 11, "ARCOS": 21}
-    assert minutos_por_parada(tiempos, REGRESO, "CEBADA", time(5, 47), HOY) == {}  # Cebada solo hasta las 5:30
+    assert minutos_por_parada(tiempos, REGRESO, "CEBADA", time(5, 52), HOY) == {"MAQUINAS": 7, "OFICINA": 11, "ARCOS": 21}
+    assert minutos_por_parada(tiempos, REGRESO, "CEBADA", time(5, 53), HOY) == {}  # la última cebada sale a las 5:52
     assert minutos_por_parada(tiempos, IDA, "OTRO", time(15, 0), HOY) == {}
 
 

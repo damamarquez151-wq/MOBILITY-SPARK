@@ -9,13 +9,11 @@ from typing import Optional
 
 from .calculo import en_jornada
 
-# Confirmados por Damaris (29 nov). Las de cámaras entran con rol monitorista, por eso se elige el turno.
+# Confirmados por Damaris (29 nov): solo los tres turnos de monitoreo (sin los de cámaras).
 TURNOS = {
     "manana": ("Mañana", time(5, 0), time(11, 30)),
     "tarde": ("Tarde", time(11, 30), time(18, 0)),
     "noche": ("Noche", time(18, 0), time(22, 30)),
-    "camaras_manana": ("Cámaras mañana", time(5, 30), time(12, 30)),
-    "camaras_tarde": ("Cámaras tarde", time(12, 30), time(20, 0)),
 }
 MONITOREO = ("manana", "tarde", "noche")
 

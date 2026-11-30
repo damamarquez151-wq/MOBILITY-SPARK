@@ -13,12 +13,11 @@ def _a(h, m=0):
     return datetime.combine(HOY, time(h, m), tzinfo=ZONA)
 
 
-def test_los_5_turnos_de_damaris():
+def test_los_3_turnos_de_damaris():
     assert [(t["clave"], t["inicio"], t["fin"]) for t in catalogo()] == [
         ("manana", "05:00", "11:30"), ("tarde", "11:30", "18:00"), ("noche", "18:00", "22:30"),
-        ("camaras_manana", "05:30", "12:30"), ("camaras_tarde", "12:30", "20:00"),
     ]
-    assert len(TURNOS) == 5
+    assert len(TURNOS) == 3  # sin los de cámaras (Damaris, 29 nov)
 
 
 def test_ventana_del_turno_incluye_el_inicio_y_no_el_fin():
