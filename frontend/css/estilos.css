@@ -594,3 +594,80 @@ td.min.pronostico { color: var(--gris); font-style: italic; font-weight: 500; }
 @media (max-width: 700px) {
   .columnas-informe { grid-template-columns: 1fr; }   /* en el celular, una debajo de la otra */
 }
+
+
+/* ===== Estado de la ruta (línea del metro) ===== */
+.panel-ruta { display: flex; flex-direction: column; gap: 12px; }
+#ruta-contenido { display: flex; flex-direction: column; gap: 12px; }
+.cabeza-ruta { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.cabeza-ruta h2 { margin: 0; font-size: 18px; color: var(--texto); }
+.cabeza-ruta .ayuda { margin: 4px 0 0; }
+.vista-ruta { display: flex; border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; }
+.vista-ruta button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; background: var(--tarjeta); color: var(--texto); }
+.vista-ruta button[aria-pressed="true"] { background: var(--texto); color: var(--tarjeta); font-weight: 700; }
+
+.leyendas-ruta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--texto-suave); }
+.leyenda-ruta { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda-ruta::before { content: ""; width: 26px; height: 6px; border-radius: 3px; background: var(--color-tramo); }
+
+/* El color de cada estado se guarda en una variable y lo usan la barra y la leyenda */
+.ruta-libre     { --color-tramo: #2E9E5B; }
+.ruta-normal    { --color-tramo: #E0A100; }
+.ruta-trafico   { --color-tramo: #C0392B; }
+.ruta-sin_datos { --color-tramo: #C4C9D1; }
+
+.tarjeta-ruta, .recuadro-ruta {
+  padding: 14px 18px;
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+.encabezado-ruta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.encabezado-ruta h3 { margin: 0; font-size: 15px; color: var(--texto); }
+.nota-ruta { font-size: 12px; color: var(--texto-suave); }
+
+/* Computadora: la línea va a lo ancho; cada tramo ocupa lo mismo */
+.linea-ruta { display: flex; align-items: flex-start; }
+.tramo-ruta { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.tramo-ruta.final { flex: 0 0 auto; }
+.etiqueta-tramo { min-height: 18px; font-size: 12px; font-weight: 700; text-align: center; color: var(--color-tramo); }
+.ruta-sin_datos .etiqueta-tramo { color: var(--texto-suave); font-weight: 500; }
+.barra-tramo { position: relative; height: 8px; margin: 6px 0 8px; background: var(--color-tramo); border-radius: 4px; }
+.tramo-ruta.final .barra-tramo { width: 14px; background: transparent; }
+.punto-ruta {
+  position: absolute; left: -2px; top: 50%;
+  width: 14px; height: 14px; transform: translateY(-50%);
+  border: 3px solid var(--texto); border-radius: 50%; background: var(--tarjeta);
+}
+.tramo-ruta.final .punto-ruta { background: var(--texto); }
+.nombre-punto { font-size: 12px; font-weight: 700; color: var(--texto); white-space: nowrap; }
+.detalle-tramo { font-size: 11px; color: var(--texto-suave); }
+
+.recuadros-ruta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.recuadro-ruta h3 { margin: 0 0 8px; font-size: 15px; color: var(--texto); }
+.recuadro-ruta p { margin: 0 0 6px; font-size: 14px; color: var(--texto-suave); }
+.renglon-ruta { display: flex; justify-content: space-between; gap: 12px; }
+.renglon-ruta strong { color: #C0392B; }
+
+/* Celular: la línea va vertical (un punto por renglón, la barra entre renglón y renglón) */
+@media (max-width: 700px) {
+  .vista-ruta { width: 100%; }
+  .vista-ruta button { flex: 1; padding: 0 8px; }
+  .linea-ruta { flex-direction: column; }
+  .tramo-ruta {
+    display: grid;
+    grid-template-columns: 30px 1fr auto;
+    grid-template-areas: "barra nombre etiqueta" "barra detalle detalle";
+    column-gap: 8px;
+    min-height: 62px;
+  }
+  .tramo-ruta.final { min-height: 0; }
+  .tramo-ruta.final .etiqueta-tramo { display: none; }
+  .barra-tramo { grid-area: barra; width: 8px; height: auto; margin: 0 0 0 9px; }
+  .punto-ruta { left: 50%; top: 0; transform: translate(-50%, 0); }
+  .nombre-punto { grid-area: nombre; font-size: 14px; }
+  .etiqueta-tramo { grid-area: etiqueta; text-align: right; font-size: 13px; }
+  .detalle-tramo { grid-area: detalle; font-size: 12px; }
+  .recuadros-ruta { grid-template-columns: 1fr; }
+}
