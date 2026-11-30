@@ -581,3 +581,16 @@ tbody tr.gris td:first-child { background: var(--estado-gris); }
 /* ===== Pronóstico de la IA (celdas que todavía no pasan) ===== */
 td.min.pronostico { color: var(--gris); font-style: italic; font-weight: 500; }
 .leyenda-ia { font-style: italic; }
+
+
+/* ===== Informe con el formato de Damaris ===== */
+.informe-titulo { text-align: center; padding: 4px 0 8px; border-top: 6px solid var(--estado-amarillo); }
+.informe-titulo p { margin: 4px 0 0; }
+.informe-turno   { font-size: 17px; font-weight: 700; color: var(--texto); }
+.informe-persona { font-size: 15px; color: var(--texto); }
+.informe-fecha   { font-size: 13px; color: var(--texto-suave); }
+.columnas-informe { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.columna-informe h4 { margin: 0 0 6px; font-size: 14px; color: var(--texto); }
+@media (max-width: 700px) {
+  .columnas-informe { grid-template-columns: 1fr; }   /* en el celular, una debajo de la otra */
+}
