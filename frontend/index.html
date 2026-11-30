@@ -47,6 +47,7 @@
       <div class="pestanas" role="tablist">
         <button id="pestana-checadas" class="pestana" type="button" role="tab">Checadas</button>
         <button id="pestana-tiempos" class="pestana" type="button" role="tab">Tiempos</button>
+        <button id="pestana-ruta" class="pestana" type="button" role="tab">Ruta</button>
         <button id="pestana-solicitudes" class="pestana" type="button" role="tab">
           Solicitudes <span id="contador-solicitudes" class="contador" hidden>0</span>
         </button>
@@ -110,6 +111,23 @@
       <table id="tabla-regreso"></table>
     </section>
     </div>
+
+        <!-- ===== ESTADO DE LA RUTA (solo consulta) ===== -->
+    <section id="panel-ruta" class="panel-ruta" hidden>
+      <div class="cabeza-ruta">
+        <div>
+          <h2>Estado de la ruta · Ruta 04</h2>
+          <p id="ruta-subtitulo" class="ayuda"></p>
+        </div>
+        <div class="vista-ruta" role="group" aria-label="Vista">
+          <button type="button" data-vista="ahora" aria-pressed="true">Ahora (capturado)</button>
+          <button type="button" data-vista="proxima_hora" aria-pressed="false">Próxima hora (IA)</button>
+        </div>
+      </div>
+      <div id="ruta-leyenda" class="leyendas-ruta"></div>
+      <p id="ruta-aviso" class="mensaje-error aviso-error" role="alert"></p>
+      <div id="ruta-contenido"></div>
+    </section>
 
     <!-- ===== SOLICITUDES (verde y gris) ===== -->
     <section id="panel-solicitudes" class="panel-solicitudes" hidden>
@@ -194,6 +212,7 @@
   <script src="js/jornada.js"></script>
   <script src="js/solicitudes.js"></script>
   <script src="js/informe.js"></script>
+  <script src="js/ruta.js"></script>
   <script src="js/checadas.js"></script>
 </body>
 </html>

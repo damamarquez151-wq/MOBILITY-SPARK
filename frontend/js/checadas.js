@@ -636,7 +636,7 @@ function actualizarLeyendaIA() {
 // Pestañas Checadas / Tiempos.
 function cambiarPestana(nuevoModo) {
   modo = nuevoModo;
-  for (const nombre of ["checadas", "tiempos", "solicitudes", "informe"]) {
+  for (const nombre of ["checadas", "tiempos", "ruta", "solicitudes", "informe"]) {
     const pestana = document.getElementById("pestana-" + nombre);
     pestana.classList.toggle("activa", nombre === modo);
     pestana.setAttribute("aria-selected", String(nombre === modo));
@@ -644,7 +644,8 @@ function cambiarPestana(nuevoModo) {
   // Checadas: las dos tablas lado a lado. Tiempos: una arriba de otra (son más anchas).
   // Solicitudes: no hay tablas, solo la lista.
   document.getElementById("tablas").classList.toggle("apiladas", modo === "tiempos");
-  document.getElementById("tablas").hidden = (modo === "solicitudes" || modo === "informe");
+  document.getElementById("tablas").hidden = (modo === "ruta" || modo === "solicitudes" || modo === "informe");
+  document.getElementById("panel-ruta").hidden = (modo !== "ruta");
   document.getElementById("panel-solicitudes").hidden = (modo !== "solicitudes");
   document.getElementById("panel-informe").hidden = (modo !== "informe");
   // Formularios solo en Checadas; la ayuda del clic derecho solo en Tiempos.
@@ -654,12 +655,14 @@ function cambiarPestana(nuevoModo) {
   document.getElementById("ayuda-menu").hidden = !(PUEDE_CAPTURAR && modo === "tiempos");
   cerrarMenu();
   for (const clave of Object.keys(datosPorSentido)) dibujarTabla(clave);
+  if (modo === "ruta" && jornadaActual) cargarRuta();
   if (modo === "solicitudes") dibujarSolicitudes();
   if (modo === "informe" && jornadaActual) cargarInforme();
   actualizarLeyendaIA();
 }
 document.getElementById("pestana-checadas").addEventListener("click", () => cambiarPestana("checadas"));
 document.getElementById("pestana-tiempos").addEventListener("click", () => cambiarPestana("tiempos"));
+document.getElementById("pestana-ruta").addEventListener("click", () => cambiarPestana("ruta"));
 document.getElementById("pestana-solicitudes").addEventListener("click", () => cambiarPestana("solicitudes"));
 document.getElementById("pestana-informe").addEventListener("click", () => cambiarPestana("informe"));
 // El informe es de quien captura: el jefe y el admin no ven esta pestaña.
@@ -674,6 +677,7 @@ setInterval(async () => {
   if (SIN_SERVIDOR || !jornadaActual) return;
   if (modo === "checadas" && PUEDE_CAPTURAR) return;
   if (modo === "informe") return; // el informe se actualiza con su botón
+  if (modo === "ruta") return;    // la ruta tiene su propio reloj de 60 s (en ruta.js)  
   if (!document.getElementById("menu-celda").hidden) return;
   if (document.getElementById("dialogo-motivo").open) return;
   await cargarTodo();
