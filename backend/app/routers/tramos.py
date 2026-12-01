@@ -50,6 +50,7 @@ def estado_de_la_ruta(jornada_id: int, sentido_id: Optional[int] = None, sesion:
         "unidades_ahora": UNIDADES_AHORA,
         "horizonte_min": HORIZONTE_MIN,
         "umbrales_min": {"normal": UMBRAL_NORMAL, "trafico": UMBRAL_TRAFICO},
+        "error_promedio_min": mdl.info.get("error_promedio_min", {}).get("con_dato", {}).get("modelo"),
         "sentidos": [_del_sentido(sesion, jornada, s, ahora, mdl) for s in sentidos],
     }
 

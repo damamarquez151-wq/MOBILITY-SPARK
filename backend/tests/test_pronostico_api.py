@@ -52,11 +52,22 @@ def test_viaje_sin_capturas_y_trafico(como, base):
     sin = nuevo_viaje(c, base, "14:55", eco="106").json()
     antes = _de(_pronostico(c, base), sin["viaje_id"])
     assert len(antes) == 8 and antes["ELEKTRA"]["basado_en"] == "sin_checadas"
-    # Una unidad de adelante pasó por CANOA 16 min tarde hace 10 min: sube el pronóstico de CANOA.
+    # Una unidad de adelante tardó 10 min de más entre MAQUINAS y CANOA hace un rato: ese tramo sube.
     adelante = nuevo_viaje(c, base, "13:50", eco="72").json()
-    poner_hora(c, adelante["checadas"]["CANOA"]["checada_id"], "1450")  # programada 14:34 → +16
+    poner_hora(c, adelante["checadas"]["MAQUINAS"]["checada_id"], "1432")  # programada 14:32 → 0
+    poner_hora(c, adelante["checadas"]["CANOA"]["checada_id"], "1444")     # programada 14:34 → +10
     despues = _de(_pronostico(c, base), sin["viaje_id"])
-    assert despues["CANOA"]["delta_pronosticado"] > antes["CANOA"]["delta_pronosticado"]
+    assert despues["CANOA"]["delta_pronosticado"] >= antes["CANOA"]["delta_pronosticado"] + 5
+    assert despues["MAQUINAS"]["delta_pronosticado"] == antes["MAQUINAS"]["delta_pronosticado"]
+
+
+def test_quien_viene_tarde_sigue_tarde(como, base):
+    # Lo que encontró Lili: con ELEKTRA +10, el pronóstico no puede "recuperar" 5 min en un tramo.
+    c = como()
+    fila = nuevo_viaje(c, base, "14:40", eco="39").json()
+    poner_hora(c, fila["checadas"]["ELEKTRA"]["checada_id"], "1458")  # +10
+    puntos = _de(_pronostico(c, base), fila["viaje_id"])
+    assert puntos["EDAYO"]["delta_pronosticado"] >= 9
 
 
 def test_que_viajes_entran(como, base):

@@ -18,7 +18,7 @@ from .. import seguridad
 from ..db import obtener_sesion
 from ..models import Checada, Sentido, Unidad, Viaje
 from ..motor.calculo import OTRO, texto_hora
-from ..motor.pronostico import VENTANA_TRAFICO_MIN, Modelo, Situacion, pendientes, trafico
+from ..motor.pronostico import VENTANA_TRAFICO_MIN, Modelo, trafico
 from ..motor.tabla import a_local
 from ..seguridad import usuario_actual
 from .checadas import _jornada, _puntos_de_control
@@ -81,13 +81,26 @@ def calcular(sesion: Session, jornada_id: int, sentido: Sentido, ahora, mdl: Mod
         return []
     checadas = list(sesion.scalars(select(Checada).where(Checada.viaje_id.in_([v.id for v in viajes]))))
     ecos = {u.id: u.eco for u in sesion.scalars(select(Unidad).where(Unidad.id.in_(list({v.unidad_id for v in viajes}))))}
-    por_viaje, pasadas = {}, {}
+    por_viaje, pasadas, por_tramo = {}, {}, {}
     for c in checadas:
         if c.parada_id not in nombre:
             continue
         por_viaje.setdefault(c.viaje_id, {})[nombre[c.parada_id]] = c
         if c.hora_real is not None and c.delta_min is not None:
             pasadas.setdefault(nombre[c.parada_id], []).append((a_local(c.hora_real), c.delta_min))
+    # Lo de más en cada tramo de las unidades que ya lo hicieron (horas reales en los dos puntos).
+    for celdas in por_viaje.values():
+        for a, b in zip(orden, orden[1:]):
+            ca, cb = celdas.get(a), celdas.get(b)
+            if ca and cb and None not in (ca.hora_real, cb.hora_real, ca.delta_min, cb.delta_min):
+                por_tramo.setdefault((a, b), []).append((a_local(cb.hora_real), cb.delta_min - ca.delta_min))
+    ventana = timedelta(minutes=VENTANA_TRAFICO_MIN)
+
+    def reciente_tramo(a, b):
+        return trafico(por_tramo.get((a, b), []), ahora, ventana)
+
+    def trafico_punto(p):
+        return trafico(pasadas.get(p, []), ahora, ventana)
 
     salida = []
     for v in sorted(viajes, key=lambda v: (a_local(v.hora_salida_programada), v.id)):
@@ -99,15 +112,12 @@ def calcular(sesion: Session, jornada_id: int, sentido: Sentido, ahora, mdl: Mod
         celdas = por_viaje.get(v.id, {})
         capturas = {p: c.delta_min for p, c in celdas.items() if c.hora_real is not None and c.delta_min is not None}
         faltan = [p for p, c in celdas.items() if c.hora_real is None and c.hora_programada is not None]
-        lista = pendientes(orden, capturas, faltan)
+        tarde = not (time(4) <= sale.time() < time(9))
+        lista = mdl.pronosticar(sentido.nombre, orden, tarde, capturas, faltan, reciente_tramo, trafico_punto)
         if not lista or a_local(celdas[lista[-1][0]].hora_programada) < ahora - TOLERANCIA_ATRASO:
             continue
-        tarde = not (time(4) <= sale.time() < time(9))
-        for punto, delta, pasos in lista:
+        for punto, d, basado_en in lista:
             c = celdas[punto]
-            s = Situacion(sentido.nombre, punto, tarde, delta, pasos,
-                          trafico(pasadas.get(punto, []), ahora, timedelta(minutes=VENTANA_TRAFICO_MIN)))
-            d = mdl.predecir(s)
             programada = a_local(c.hora_programada)
             momento = programada + timedelta(minutes=d)
             salida.append(({
@@ -121,6 +131,6 @@ def calcular(sesion: Session, jornada_id: int, sentido: Sentido, ahora, mdl: Mod
                 "hora_programada": texto_hora(programada),
                 "delta_pronosticado": d,
                 "hora_pronosticada": texto_hora(momento),
-                "basado_en": "ultima_checada" if delta is not None else "sin_checadas",
+                "basado_en": basado_en,
             }, momento))
     return salida

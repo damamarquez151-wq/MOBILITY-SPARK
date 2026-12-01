@@ -1,6 +1,7 @@
 {
-  "descripcion": "Pronóstico de retraso por punto (regresión lineal Ridge). Ver ia/README.md.",
-  "entrenado_el": "2026-11-29",
+  "descripcion": "Pronóstico de retraso por tramos (2 regresiones lineales Ridge). Ver ia/README.md.",
+  "version": 2,
+  "entrenado_el": "2026-11-30",
   "datos": {
     "archivo": "checadas_historial.csv",
     "dias": [
@@ -11,77 +12,90 @@
       "2026-11-07"
     ],
     "checadas": 7641,
-    "ejemplos": 29640
+    "viajes": 1250
   },
   "ventana_trafico_min": 45,
   "unidades_trafico": 3,
   "error_promedio_min": {
     "con_dato": {
-      "modelo": 2.81,
+      "modelo": 1.96,
       "mismo_retraso": 3.58
     },
     "sin_dato": {
-      "modelo": 4.07,
-      "promedio_del_punto": 5.86
+      "modelo": 3.49,
+      "promedio_del_punto": 5.83
     }
   },
-  "con_dato_acierta_a_3_min_o_menos": 0.686,
+  "con_dato_acierta_a_3_min_o_menos": 0.848,
   "por_dia": [
     {
       "dia": "2026-11-03",
-      "error_modelo_min": 2.76,
-      "error_simple_min": 3.07,
-      "ejemplos": 5934
+      "error_modelo_con_dato_min": 1.71,
+      "error_simple_con_dato_min": 2.39
     },
     {
       "dia": "2026-11-04",
-      "error_modelo_min": 2.78,
-      "error_simple_min": 3.71,
-      "ejemplos": 6847
+      "error_modelo_con_dato_min": 1.83,
+      "error_simple_con_dato_min": 3.26
     },
     {
       "dia": "2026-11-05",
-      "error_modelo_min": 3.27,
-      "error_simple_min": 3.81,
-      "ejemplos": 6644
+      "error_modelo_con_dato_min": 1.98,
+      "error_simple_con_dato_min": 3.1
     },
     {
       "dia": "2026-11-06",
-      "error_modelo_min": 3.74,
-      "error_simple_min": 5.46,
-      "ejemplos": 5880
+      "error_modelo_con_dato_min": 2.31,
+      "error_simple_con_dato_min": 4.7
     },
     {
       "dia": "2026-11-07",
-      "error_modelo_min": 3.17,
-      "error_simple_min": 5.21,
-      "ejemplos": 4335
+      "error_modelo_con_dato_min": 2.01,
+      "error_simple_con_dato_min": 5.01
     }
   ],
-  "intercepto": -0.7723,
-  "coeficientes": {
-    "delta_ultimo": 0.6084,
-    "tiene_dato": 0.5459,
-    "delta_x_pasos": 0.0373,
-    "pasos": 0.8745,
-    "trafico": 0.385,
-    "sin_trafico": -2.8409,
-    "trafico_sin_dato": 0.295,
-    "tarde": 0.3817,
-    "punto:Huixquilucan→Toreo:ELEKTRA": 0.7028,
-    "punto:Huixquilucan→Toreo:EDAYO": 0.223,
-    "punto:Huixquilucan→Toreo:MIRADOR": -0.284,
-    "punto:Huixquilucan→Toreo:ARCOS": -0.1434,
-    "punto:Huixquilucan→Toreo:BACHO": -0.7063,
-    "punto:Huixquilucan→Toreo:OFICINA": -0.8238,
-    "punto:Huixquilucan→Toreo:MAQUINAS": -2.2085,
-    "punto:Huixquilucan→Toreo:CANOA": -2.7539,
-    "punto:Toreo→Huixquilucan:CALLE 3": 0.6,
-    "punto:Toreo→Huixquilucan:L. LINDA": 1.9719,
-    "punto:Toreo→Huixquilucan:CUARTOS": 2.6398,
-    "punto:Toreo→Huixquilucan:CEBADA": 0.791,
-    "punto:Toreo→Huixquilucan:MAQUINAS": 0.7362,
-    "punto:Toreo→Huixquilucan:OFICINA": -0.5874,
-    "punto:Toreo→Huixquilucan:ARCOS": -0.1574
+  "tramo": {
+    "intercepto": 0.1769,
+    "coeficientes": {
+      "tarde": 0.1128,
+      "reciente": 0.8594,
+      "sin_reciente": 0.1447,
+      "tramo:Huixquilucan→Toreo:ELEKTRA>EDAYO": 0.0324,
+      "tramo:Huixquilucan→Toreo:EDAYO>MIRADOR": -0.0291,
+      "tramo:Huixquilucan→Toreo:MIRADOR>ARCOS": 0.0525,
+      "tramo:Huixquilucan→Toreo:ARCOS>BACHO": -0.1552,
+      "tramo:Huixquilucan→Toreo:BACHO>OFICINA": -0.0436,
+      "tramo:Huixquilucan→Toreo:OFICINA>MAQUINAS": -0.3779,
+      "tramo:Huixquilucan→Toreo:MAQUINAS>CANOA": -0.1935,
+      "tramo:Toreo→Huixquilucan:CALLE 3>L. LINDA": 0.6663,
+      "tramo:Toreo→Huixquilucan:L. LINDA>CUARTOS": 0.3847,
+      "tramo:Toreo→Huixquilucan:CUARTOS>CEBADA": -0.2805,
+      "tramo:Toreo→Huixquilucan:CEBADA>MAQUINAS": -0.047,
+      "tramo:Toreo→Huixquilucan:MAQUINAS>OFICINA": -0.11,
+      "tramo:Toreo→Huixquilucan:OFICINA>ARCOS": 0.101
+    }
+  },
+  "inicio": {
+    "intercepto": -0.4894,
+    "coeficientes": {
+      "tarde": 0.6141,
+      "trafico": 0.8582,
+      "sin_trafico": -3.7873,
+      "punto:Huixquilucan→Toreo:ELEKTRA": 0.6609,
+      "punto:Huixquilucan→Toreo:EDAYO": 1.0214,
+      "punto:Huixquilucan→Toreo:MIRADOR": 0.0,
+      "punto:Huixquilucan→Toreo:ARCOS": -0.8216,
+      "punto:Huixquilucan→Toreo:BACHO": -3.8691,
+      "punto:Huixquilucan→Toreo:OFICINA": 1.91,
+      "punto:Huixquilucan→Toreo:MAQUINAS": 0.0,
+      "punto:Huixquilucan→Toreo:CANOA": 0.0,
+      "punto:Toreo→Huixquilucan:CALLE 3": 0.6911,
+      "punto:Toreo→Huixquilucan:L. LINDA": 2.2851,
+      "punto:Toreo→Huixquilucan:CUARTOS": 5.2471,
+      "punto:Toreo→Huixquilucan:CEBADA": -2.7542,
+      "punto:Toreo→Huixquilucan:MAQUINAS": 3.1471,
+      "punto:Toreo→Huixquilucan:OFICINA": -7.5178,
+      "punto:Toreo→Huixquilucan:ARCOS": 0.0
+    }
   }
 }
