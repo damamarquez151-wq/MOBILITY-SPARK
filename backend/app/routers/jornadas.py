@@ -43,13 +43,13 @@ def _validar_jefes(con, jefes: list[int]) -> list[int]:
     jefes = sorted(set(jefes))
     if jefes:
         validos = con.execute(
-            text("SELECT id FROM usuario WHERE rol = 'jefe_servicio' AND id IN :ids").bindparams(
+            text("SELECT id FROM usuario WHERE rol = 'jefe_servicio' AND activo AND id IN :ids").bindparams(
                 bindparam("ids", expanding=True)
             ),
             {"ids": jefes},
         ).scalars().all()
         if len(validos) != len(jefes):
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Solo se pueden autorizar jefes de servicio")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Solo se pueden autorizar jefes de servicio activos")
     return jefes
 
 
@@ -175,5 +175,5 @@ def jefes_de_servicio(
     _usuario: dict = Depends(requiere_rol("monitorista", "admin")), motor=Depends(motor_bd)
 ):
     with motor.connect() as con:
-        filas = con.execute(text("SELECT id, nombre FROM usuario WHERE rol = 'jefe_servicio' ORDER BY nombre"))
+        filas = con.execute(text("SELECT id, nombre FROM usuario WHERE rol = 'jefe_servicio' AND activo ORDER BY nombre"))
         return [{"id": f.id, "nombre": f.nombre} for f in filas]

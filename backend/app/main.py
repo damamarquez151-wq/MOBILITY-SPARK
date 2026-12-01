@@ -4,11 +4,12 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from .routers import auth, checadas, informe, ingesta, jornadas, pronostico, solicitudes, tramos
+from .routers import auth, checadas, informe, ingesta, jornadas, pronostico, solicitudes, tramos, usuarios
 
 app = FastAPI(title="Mobility Spark")
 app.include_router(auth.router)
 app.include_router(jornadas.router)
+app.include_router(usuarios.router)  # administración de usuarios (Carlos)
 app.include_router(checadas.router)
 app.include_router(solicitudes.router)
 app.include_router(informe.router)
