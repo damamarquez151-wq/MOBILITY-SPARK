@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobility Spark · Usuarios</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/preferencias.js"></script>
+</head>
+<body>
+  <header>
+    <img src="img/logo.jpg" alt="Mobility Spark">
+    <div>
+      <h1>Usuarios</h1>
+      <p>Cuentas de monitoristas, jefes de servicio y administradores</p>
+    </div>
+    <div class="usuario">
+      <div class="vista" aria-label="Tamaño y colores de la pantalla">
+        <button id="boton-zoom-menos" class="chico" type="button" aria-label="Hacer más chico">A−</button>
+        <span id="nivel-zoom">100%</span>
+        <button id="boton-zoom-mas" class="chico" type="button" aria-label="Hacer más grande">A+</button>
+        <button id="boton-tema" class="chico" type="button">Modo oscuro</button>
+      </div>
+      <span id="nombre-usuario"></span>
+      <a class="boton-enlace" href="index.html">Checadas</a>
+      <a class="boton-enlace" href="cambiar.html">Contraseña</a>
+      <button id="boton-salir" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main class="pagina-usuarios">
+    <!-- ===== Dar de alta (US34) ===== -->
+    <section class="tarjeta-cuenta">
+      <h2>Dar de alta</h2>
+      <p class="ayuda">El sistema crea una contraseña temporal. Dásela a la persona: al entrar, tendrá que cambiarla.</p>
+      <form id="form-alta" class="form-alta">
+        <label>Usuario
+          <input name="nombre" required minlength="3" maxlength="30" autocomplete="off"
+                 placeholder="ej. laura.lopez">
+        </label>
+        <label>Rol
+          <select name="rol">
+            <option value="monitorista">Monitorista</option>
+            <option value="jefe_servicio">Jefe de servicio</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </label>
+        <button type="submit" class="principal">Crear cuenta</button>
+      </form>
+      <p class="ayuda">Solo minúsculas, números, punto o guion bajo (3 a 30). Sin espacios ni acentos.</p>
+      <p id="mensaje-alta" class="mensaje-error" role="alert"></p>
+    </section>
+
+    <!-- ===== Lista (US36 restablecer, US37 desactivar) ===== -->
+    <section class="tarjeta-cuenta">
+      <h2>Cuentas</h2>
+      <p id="mensaje-lista" class="mensaje-error" role="alert"></p>
+      <div class="tabla-cuentas-caja">
+        <table class="tabla-cuentas">
+          <thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="lista-usuarios"><tr><td colspan="4">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmar antes de restablecer o desactivar -->
+  <dialog id="dialogo-confirmar">
+    <form method="dialog">
+      <h3 id="confirmar-titulo"></h3>
+      <p id="confirmar-detalle"></p>
+      <div class="dialogo-botones">
+        <button value="cancelar">Cancelar</button>
+        <button value="si" id="confirmar-boton" class="principal">Sí</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- La contraseña temporal: se muestra UNA sola vez -->
+  <dialog id="dialogo-contrasena">
+    <form method="dialog">
+      <h3 id="contrasena-titulo">Contraseña temporal</h3>
+      <p id="contrasena-detalle"></p>
+      <p class="contrasena-temporal" id="contrasena-temporal"></p>
+      <p class="ayuda">Cópiala o anótala ahora: <b>no se vuelve a mostrar</b>. Dásela en persona, no por grupos.</p>
+      <div class="dialogo-botones">
+        <button type="button" id="boton-copiar-contrasena">Copiar</button>
+        <button value="listo" class="principal">Ya la anoté</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/sesion.js"></script>
+  <script src="js/usuarios.js"></script>
+</body>
+</html>

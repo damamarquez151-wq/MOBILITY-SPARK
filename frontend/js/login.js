@@ -22,10 +22,10 @@ async function iniciarSesion(nombre, password) {
     if (!usuario || password !== CONTRASENA_PRUEBA) {
       throw new Error("Usuario o contraseña incorrectos.");
     }
-    return { token: "token-de-prueba", rol: usuario.rol, nombre: usuario.nombre };
+    return { token: "token-de-prueba", rol: usuario.rol, nombre: usuario.nombre, debe_cambiar: false };
   }
 
-  // Lo real (contrato, sección 6): POST /api/auth/login {nombre, password} → {token, rol, nombre}
+  // Lo real (contrato): POST /api/auth/login {nombre, password} → {token, rol, nombre, debe_cambiar}
   const respuesta = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -33,6 +33,9 @@ async function iniciarSesion(nombre, password) {
   });
   if (respuesta.status === 401) {
     throw new Error("Usuario o contraseña incorrectos.");
+  }
+  if (respuesta.status === 403) {
+    throw new Error(await detalleDeError(respuesta));   // cuenta desactivada
   }
   if (!respuesta.ok) {
     throw new Error("No se pudo entrar (error " + respuesta.status + "). Intenta de nuevo.");
@@ -58,7 +61,8 @@ document.getElementById("form-login").addEventListener("submit", async (evento) 
   try {
     const sesion = await iniciarSesion(formulario.nombre.value.trim(), formulario.password.value);
     guardarSesion(sesion);
-    location.href = "index.html";
+    // Con contraseña temporal, primero a cambiarla.
+    location.href = sesion.debe_cambiar ? "cambiar.html" : "index.html";
   } catch (error) {
     mensaje.textContent = error.message;
     formulario.password.value = "";

@@ -41,7 +41,29 @@ function exigirSesion() {
     location.href = "login.html";
     return null;
   }
+  // Entró con una contraseña temporal: primero tiene que cambiarla.
+  if (sesion.debe_cambiar && !location.pathname.endsWith("cambiar.html")) {
+    location.href = "cambiar.html";
+    return null;
+  }
   return sesion;
+}
+
+// Cambia solo algunos datos de la sesión guardada (por ejemplo debe_cambiar).
+function actualizarSesion(cambios) {
+  guardarSesion({ ...obtenerSesion(), ...cambios });
+}
+
+// Saca el mensaje que manda el servidor ({"detail": "..."}); si no hay, uno general.
+async function detalleDeError(respuesta) {
+  try {
+    const datos = await respuesta.json();
+    if (typeof datos.detail === "string") return datos.detail;
+    if (Array.isArray(datos.detail) && datos.detail[0]?.msg) return datos.detail[0].msg;
+  } catch {
+    // la respuesta no era JSON
+  }
+  return "Algo salió mal (error " + respuesta.status + "). Intenta de nuevo.";
 }
 
 // Igual que fetch, pero agrega el pase (token) que pide el servidor:
@@ -60,3 +82,10 @@ async function pedirConSesion(url, opciones = {}) {
   }
   return respuesta;
 }
+
+// Enlace "Usuarios" del encabezado: solo lo ve el administrador.
+document.addEventListener("DOMContentLoaded", () => {
+  const enlace = document.getElementById("enlace-usuarios");
+  const sesion = obtenerSesion();
+  if (enlace && sesion && sesion.rol === "admin") enlace.hidden = false;
+});

@@ -30,6 +30,10 @@ async function prepararJornada() {
     // 404 puede ser "todavía no se abre" o "ya se cerró": el servidor lo dice en "detail".
     const motivo = await leerError(respuesta);
     if (motivo.toLowerCase().includes("cerr")) {
+      if (sesion.rol === "admin") {
+        mostrarReabrirDia();   // el admin lo puede reabrir desde aquí
+        return null;
+      }
       mostrarAvisoDia(motivo.replace(/\.?$/, ".") + " Si hace falta reabrirlo, pídeselo al administrador antes de las 4:00.");
       return null;
     }
@@ -102,6 +106,29 @@ function mostrarAvisoDia(texto) {
   const aviso = document.getElementById("aviso-dia");
   aviso.textContent = texto;
   aviso.hidden = false;
+}
+
+// Admin con el día cerrado: botón para reabrirlo (solo antes de las 4:00 del día siguiente).
+//   POST /api/jornadas/hoy/reabrir → 200 el día abierto · 409 si ya pasaron las 4:00
+function mostrarReabrirDia() {
+  mostrarAvisoDia("El día de hoy ya se cerró. Como administrador puedes reabrirlo (solo antes de las 4:00).");
+  const aviso = document.getElementById("aviso-dia");
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "principal boton-reabrir";
+  boton.textContent = "Reabrir el día";
+  aviso.appendChild(boton);
+
+  boton.addEventListener("click", async () => {
+    boton.disabled = true;
+    boton.textContent = "Reabriendo…";
+    const respuesta = await pedirConSesion("/api/jornadas/hoy/reabrir", { method: "POST" });
+    if (respuesta.ok) {
+      location.reload();   // ya está abierto: se vuelve a cargar todo
+      return;
+    }
+    aviso.textContent = "No se pudo reabrir: " + await leerError(respuesta);
+  });
 }
 
 // "Día 2026-11-29 · Lo ven: jefe, jefe2"
