@@ -1,4 +1,6 @@
-# CONTEXTO_IA.md — Mobility Spark (v3, alcance final, 28 nov 2026)
+# CONTEXTO_IA.md — Mobility Spark (v4, administración de usuarios, 1 dic 2026)
+
+> Cambios de la v4 (1 dic, Jesús): administración de usuarios (US34–US37), versión mínima. Tabla `usuario` + `activo` y `debe_cambiar`; login devuelve `debe_cambiar` y rechaza cuentas desactivadas (403); 5 direcciones nuevas para el admin y cambiar contraseña; `GET /api/usuarios/jefes` devuelve solo jefes activos. Antes: v3, alcance final, 28 nov 2026.
 
 > Pega este archivo completo al inicio de cada conversación con tu IA (Claude, ChatGPT, Copilot, etc.) y súbelo también a la raíz del repositorio. Si una respuesta de la IA contradice este archivo, gana este archivo. El detalle de prioridades y fechas está en "Mobility Spark — Plan final de entrega" (Lili, 28 nov).
 
@@ -15,6 +17,7 @@ El GPS por celular (Traccar Client) pasa a FASE 2: el aval lo probó y lo descar
 - NIVEL 1 (sin esto no hay entrega, lunes 30): login con 3 roles (US22) · "Nuevo día" (jornada) · agregar viaje y calcular horas programadas · capturar hora real y calcular delta (US3) · amarillo automático que la monitorista puede quitar o poner (US4) · vista "Diferencias" con colores · publicado en Render con Supabase (US23).
 - NIVEL 2 (martes 1): solicitudes de verde y gris con aprobación del jefe (US7, US9) · vista del jefe en celular que se actualiza sola · informe de turno con notas y botón "Compartir por WhatsApp" (abre WhatsApp con el texto escrito) · historial por día y descarga CSV · modo oscuro y zoom.
 - NIVEL 3 (miércoles 2, 12:00; solo si 1 y 2 están): IA de pronóstico de retraso (US17–US19) · bitácora con huella SHA-256 encadenada al cerrar el día · foto de evidencia · pantalla de admin para puntos de control y tiempos.
+- Administración de usuarios (US34–US37), versión mínima: el admin crea cuentas, restablece contraseñas y desactiva cuentas; cada quien cambia su contraseña. Si no está en `main` el martes 1 a las 20:00, pasa al siguiente sprint.
 - FASE 2 (documentado, NO se hace): GPS por celular (US1, US2, US26–US29), envío automático por WhatsApp/Telegram, portal de pasajeros (US14–16), asistente con modelo de lenguaje.
 - Congelamiento: desde el miércoles 2 a las 12:00 solo se corrigen errores.
 
@@ -76,7 +79,9 @@ docs/                            # decisiones, cambio de alcance, evidencias de 
   - `color_manual_por` y `color_manual_en` — NUEVAS (Damaris, 29 nov): quién puso o quitó el amarillo a mano y cuándo; salen en el informe de turno.
 - `solicitud_color(id, tipo[verde|gris], checada_id?, viaje_id?, motivo, estado[pendiente|aprobada|rechazada], pedida_por, pedida_en, resuelta_por?, resuelta_en?, comentario_jefe?)` — NUEVA. Verde = una celda (`checada_id`); gris = todo el viaje (`viaje_id`). Máximo una pendiente por celda o viaje.
 - `nota_turno(id, jornada_id, texto, autor, creada_en)` — NUEVA. Notas libres del informe de turno (p. ej. unidades fuera de geocerca).
-- `usuario(id, nombre, rol[monitorista|jefe_servicio|admin], hash_password)` — CAMBIA el rol. Monitorista = Damaris; jefe de servicio = aprueba; admin = jefe de monitoristas (persona distinta del jefe de servicio).
+- `usuario(id, nombre, rol[monitorista|jefe_servicio|admin], hash_password, activo, debe_cambiar)` — CAMBIA el rol. Monitorista = Damaris; jefe de servicio = aprueba; admin = jefe de monitoristas (persona distinta del jefe de servicio).
+  - `activo` (boolean, NOT NULL, default true) — NUEVA (v4): una cuenta desactivada no puede entrar. Se desactiva, **nunca se borra**, porque las capturas guardan quién las hizo (`capturada_por`, `pedida_por`…).
+  - `debe_cambiar` (boolean, NOT NULL, default false) — NUEVA (v4): true cuando la persona tiene una contraseña temporal.
 
 Zona horaria: America/Mexico_City. Guardar en BD con zona horaria (timestamptz). `tiempo_programado.hora_hasta` "24:00" se guarda como 23:59:59 (Python no maneja 24:00); como la franja excluye la hora final, una salida a las 23:59 entra bien.
 Día de operación (jornada): de 4:00 a 3:59 del día siguiente. Una hora (salida o real) de 0:00 a 3:59 es del día calendario siguiente pero pertenece a la jornada anterior; una salida en ese rango usa la franja de la TARDE (decidido por Lili).
@@ -96,10 +101,22 @@ Cómo viaja el login (acordado en el grupo, 28 nov):
 - Errores: 401 = no hay sesión (el frontend manda al login); 403 = sí hay sesión pero no tiene permiso.
 
 Cuentas y días (Carlos):
-- `POST /api/auth/login` `{nombre, password}` → `{token, rol, nombre}`.
-- `GET /api/usuarios/jefes` → `[{id, nombre}]` (monitorista y admin): los jefes de servicio para elegir en "Nuevo día".
+- `POST /api/auth/login` `{nombre, password}` → `{token, rol, nombre, debe_cambiar}`. Contraseña bien pero cuenta desactivada → 403 "Esta cuenta está desactivada. Habla con el administrador."
+- `GET /api/usuarios/jefes` → `[{id, nombre}]` (monitorista y admin): los jefes de servicio **activos** para elegir en "Nuevo día" (CAMBIA en v4: antes devolvía todos).
 - `POST /api/jornadas` `{jefes: [usuario_id, …]}` → abre la jornada de hoy (monitorista). Si ya existe, responde esa misma jornada (200) en lugar de crear otra o dar error: así un doble clic o una página recargada no confunden a la monitorista. `PATCH /api/jornadas/{id}` `{jefes: [usuario_id, …]}` → cambia qué jefes la ven (p. ej. autorizar a otro a media jornada). `GET /api/jornadas/hoy` → la jornada abierta (o 404). `GET /api/jornadas` (historial, admin) · `GET /api/jornadas/{id}/csv`.
 - `POST /api/jornadas/{id}/cerrar` (monitorista de hoy o admin) → la jornada queda `cerrada` y ya no se captura (409 en viajes y checadas); se cierra a las 22:30. `POST /api/jornadas/{id}/reabrir` (solo admin, antes de las 4:00 del día siguiente) → vuelve a `abierta`. Si la de hoy está cerrada, `GET /api/jornadas/hoy` responde 404 "El día de hoy ya se cerró".
+
+Administración de usuarios (v4, US34–US37; servidor: Carlos, pantallas: Lili):
+- `POST /api/auth/cambiar-password` `{actual, nueva}` (cualquiera con sesión) → 200 `{ok: true}` y `debe_cambiar = false`. `actual` incorrecta → **400** (no 401: el frontend cierra la sesión con cualquier 401). `nueva` de menos de 8 caracteres o igual a la actual → 422.
+- `GET /api/usuarios` (admin) → `[{id, nombre, rol, activo, debe_cambiar}]` ordenado por rol y nombre. **Nunca** el hash.
+- `POST /api/usuarios` `{nombre, rol}` (admin) → 201 `{id, nombre, rol, activo: true, debe_cambiar: true, password_temporal}`. `nombre`: 3–30 caracteres, minúsculas, números, punto o guion bajo; se guarda en minúsculas. Ya existe (sin importar mayúsculas) → 409. Rol inválido → 422.
+- `POST /api/usuarios/{id}/restablecer` (admin) → `{id, nombre, password_temporal}` y `debe_cambiar = true`. No existe → 404.
+- `PATCH /api/usuarios/{id}` `{activo}` (admin) → el usuario actualizado (`{id, nombre, rol, activo, debe_cambiar}`). Desactivar la propia cuenta → 409 "No puedes desactivar tu propia cuenta".
+- Reglas de seguridad:
+  - La contraseña temporal la genera el **servidor** con `secrets` (10 caracteres, sin letras que se confunden como 0/O, 1/l/I). Se muestra **una sola vez** en la respuesta; nunca se guarda en claro ni se escribe en logs (solo su hash bcrypt).
+  - Si una cuenta se desactiva, su token deja de servir **de inmediato**: `usuario_actual()` revisa en la base que siga activa → 401.
+  - `debe_cambiar` lo hace cumplir el frontend (manda a la pantalla "Cambiar contraseña"). Que el servidor también lo bloquee es opcional, solo si sobra tiempo.
+  - No hay "recuperar por correo": el sistema no maneja correos. Si alguien olvida su contraseña, el admin la restablece.
 
 Checadas (Jesús):
 - `POST /api/viajes` `{jornada_id, sentido_id, eco, origen?, salida: "HH:MM"}` → crea el viaje y sus checadas vacías con su hora programada; responde la FILA completa (forma de abajo). 422 si el origen no es válido para el sentido o si es una combi fuera de un viaje BACHO.
