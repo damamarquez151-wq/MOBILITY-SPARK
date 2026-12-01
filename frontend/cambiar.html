@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobility Spark · Cambiar contraseña</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="js/preferencias.js"></script>
+</head>
+<body class="pagina-login">
+  <main class="caja-login">
+    <img src="img/logo.jpg" alt="Mobility Spark">
+    <h1>Cambiar contraseña</h1>
+    <p id="aviso-temporal" class="aviso-cuenta" hidden>
+      Entraste con una contraseña temporal. Antes de seguir, pon una que solo tú conozcas.
+    </p>
+    <form id="form-cambiar" class="form-cuenta">
+      <label>Contraseña actual
+        <input name="actual" type="password" autocomplete="current-password" required>
+      </label>
+      <label>Contraseña nueva (mínimo 8 caracteres)
+        <input name="nueva" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <label>Escribe otra vez la nueva
+        <input name="repetir" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <button type="submit" class="principal">Guardar contraseña</button>
+      <p id="mensaje-cambiar" class="mensaje-error" role="alert"></p>
+    </form>
+    <a id="enlace-volver" class="enlace-suave" href="index.html">Volver sin cambiar</a>
+    <button id="boton-salir" type="button" hidden>Salir</button>
+  </main>
+
+  <script src="js/sesion.js"></script>
+  <script src="js/cambiar.js"></script>
+</body>
+</html>
