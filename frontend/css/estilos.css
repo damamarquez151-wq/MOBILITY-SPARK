@@ -562,8 +562,8 @@ tbody tr.gris td:first-child { background: var(--estado-gris); }
 
   /* Pestañas: si no caben, se deslizan de lado */
   .barra { gap: 8px; }
-  .pestanas { max-width: 100%; overflow-x: auto; }
-  .pestana { padding: 8px 14px; white-space: nowrap; }
+  .pestanas { display: flex; flex-wrap: wrap; width: 100%; }   /* en el celular las pestañas bajan de renglón */
+  .pestana { flex: 1 1 30%; padding: 8px 6px; white-space: nowrap; }
   #estado { font-size: 13px; }
 
   .sentido { padding: 10px; border-radius: 10px; }
