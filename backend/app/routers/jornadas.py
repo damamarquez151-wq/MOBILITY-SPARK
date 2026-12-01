@@ -43,13 +43,13 @@ def _validar_jefes(con, jefes: list[int]) -> list[int]:
     jefes = sorted(set(jefes))
     if jefes:
         validos = con.execute(
-            text("SELECT id FROM usuario WHERE rol = 'jefe_servicio' AND id IN :ids").bindparams(
+            text("SELECT id FROM usuario WHERE rol = 'jefe_servicio' AND activo AND id IN :ids").bindparams(
                 bindparam("ids", expanding=True)
             ),
             {"ids": jefes},
         ).scalars().all()
         if len(validos) != len(jefes):
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Solo se pueden autorizar jefes de servicio")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Solo se pueden autorizar jefes de servicio activos")
     return jefes
 
 
@@ -153,6 +153,25 @@ def cerrar_dia(
         _cambiar_estado(con, jornada.id, "cerrada")
         return _respuesta(con, _jornada(con, jornada.id))
 
+def _reabrir(con, jornada) -> dict:
+    """Reglas de reabrir (las mismas para /hoy y para /{id}): 409 si ya está abierto o si ya pasaron las 4:00."""
+    if jornada.estado == "abierta":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Este día ya está abierto")
+    if seguridad.ahora() >= fin_de_jornada(como_fecha(jornada.fecha_operacion)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Ya pasaron las 4:00 del día siguiente; este día no se puede reabrir")
+    _cambiar_estado(con, jornada.id, "abierta")
+    return _respuesta(con, _jornada(con, jornada.id))
+
+
+# OJO: /hoy/reabrir va ANTES de /{jornada_id}/reabrir. Si no, FastAPI intenta leer "hoy" como número → 422.
+@router.post("/api/jornadas/hoy/reabrir")
+def reabrir_hoy(_usuario: dict = Depends(requiere_rol("admin")), motor=Depends(motor_bd)):
+    with motor.begin() as con:
+        jornada = con.execute(SQL_JORNADA_POR_FECHA, {"f": dia_operacion(seguridad.ahora())}).first()
+        if jornada is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Todavía no se abre el día de hoy")
+        return _reabrir(con, jornada)
+
 
 @router.post("/api/jornadas/{jornada_id}/reabrir")
 def reabrir_dia(
@@ -161,19 +180,13 @@ def reabrir_dia(
     motor=Depends(motor_bd),
 ):
     with motor.begin() as con:
-        jornada = _jornada(con, jornada_id)
-        if jornada.estado == "abierta":
-            raise HTTPException(status.HTTP_409_CONFLICT, "Este día ya está abierto")
-        if seguridad.ahora() >= fin_de_jornada(como_fecha(jornada.fecha_operacion)):
-            raise HTTPException(status.HTTP_409_CONFLICT, "Ya pasaron las 4:00 del día siguiente; este día no se puede reabrir")
-        _cambiar_estado(con, jornada.id, "abierta")
-        return _respuesta(con, _jornada(con, jornada.id))
-
+        return _reabrir(con, _jornada(con, jornada_id))
+    
 
 @router.get("/api/usuarios/jefes")
 def jefes_de_servicio(
     _usuario: dict = Depends(requiere_rol("monitorista", "admin")), motor=Depends(motor_bd)
 ):
     with motor.connect() as con:
-        filas = con.execute(text("SELECT id, nombre FROM usuario WHERE rol = 'jefe_servicio' ORDER BY nombre"))
+        filas = con.execute(text("SELECT id, nombre FROM usuario WHERE rol = 'jefe_servicio' AND activo ORDER BY nombre"))
         return [{"id": f.id, "nombre": f.nombre} for f in filas]

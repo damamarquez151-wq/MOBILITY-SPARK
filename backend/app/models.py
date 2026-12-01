@@ -223,4 +223,9 @@ class Usuario(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str] = mapped_column(String(50), unique=True)
     rol: Mapped[str] = mapped_column(String(20))  # cámaras también entran como monitorista
-    hash_password: Mapped[str] = mapped_column(String(255))  # nunca la contraseña en claro
+    hash_password: Mapped[str] = mapped_column(String(255))  # nunca la contraseña en claro   
+    # Una cuenta desactivada no entra. Se desactiva, nunca se borra: las capturas guardan quién las hizo.
+    activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
+    # True mientras la persona tenga una contraseña temporal (el frontend la manda a "Cambiar contraseña").
+    debe_cambiar: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    

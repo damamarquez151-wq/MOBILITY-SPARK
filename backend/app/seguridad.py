@@ -6,6 +6,7 @@ Lo usan todas las direcciones:
     puede_ver_jornada(usuario, jornada) / exigir_jornada(usuario, jornada)  # regla de jornada_acceso
 """
 import os
+import secrets
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -23,7 +24,8 @@ ALGORITMO = "HS256"
 HORA_CORTE = time(4, 0)  # el día de operación va de 4:00 a 3:59 del día siguiente
 DURACION_SESION = timedelta(hours=12)  # monitorista y admin
 ROLES = ("monitorista", "jefe_servicio", "admin")
-
+# Para contraseñas temporales: sin letras que se confunden al leerlas o dictarlas (0/O/o, 1/l/I).
+ALFABETO_TEMPORAL = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"
 _bearer = HTTPBearer(auto_error=False)
 
 
@@ -67,6 +69,10 @@ def verificar_password(password: str, hash_guardado: str) -> bool:
     except ValueError:  # hash con formato inválido
         return False
 
+def generar_password_temporal(largo: int = 10) -> str:
+    """Contraseña temporal al azar (módulo secrets). Se muestra una sola vez; nunca se guarda en claro."""
+    return "".join(secrets.choice(ALFABETO_TEMPORAL) for _ in range(largo))
+
 
 # ---------- Token (JWT) ----------
 
@@ -96,11 +102,19 @@ def leer_token(token: str) -> dict:
 
 # ---------- Dependencias para las direcciones ----------
 
-def usuario_actual(credenciales: HTTPAuthorizationCredentials = Depends(_bearer)) -> dict:
-    """Lee `Authorization: Bearer <token>`. Sin token o con token inválido → 401."""
+def usuario_actual(
+    credenciales: HTTPAuthorizationCredentials = Depends(_bearer), motor=Depends(motor_bd)
+) -> dict:
+    """Lee `Authorization: Bearer <token>`. Sin token, token inválido o cuenta desactivada → 401."""
     if credenciales is None or credenciales.scheme.lower() != "bearer":
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Falta iniciar sesión")
-    return leer_token(credenciales.credentials)
+    usuario = leer_token(credenciales.credentials)
+    # Si el admin desactivó la cuenta, su token deja de servir de inmediato.
+    with motor.connect() as con:
+        activo = con.execute(text("SELECT activo FROM usuario WHERE id = :id"), {"id": usuario["id"]}).scalar()
+    if not activo:  # None = ya no existe; False = desactivada
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Esta cuenta ya no está activa. Habla con el administrador.")
+    return usuario
 
 
 def requiere_rol(*roles: str):
