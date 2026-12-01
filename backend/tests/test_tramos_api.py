@@ -24,6 +24,7 @@ def test_forma_sin_viajes(como, base):
     assert r.status_code == 200
     datos = r.json()
     assert datos["generado_a_las"] == "15:00" and datos["umbrales_min"] == {"normal": 2, "trafico": 5}
+    assert 0 < datos["error_promedio_min"] < 3  # el de la IA, para el texto de "¿De dónde sale?"
     por_nombre = {x["sentido"]: x for x in datos["sentidos"]}
     ida, reg = por_nombre[IDA], por_nombre[REGRESO]
     assert ida["puntos"][0] == "ELEKTRA" and len(ida["tramos"]) == 7

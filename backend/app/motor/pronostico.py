@@ -1,69 +1,58 @@
-"""Pronóstico de retraso por punto de control (nivel 3, Jesús).
+"""Pronóstico de retraso por punto de control (nivel 3, Jesús). Versión 2: por tramos.
 
 Para cada viaje en curso pronostica la diferencia (real − programada, en minutos) que tendrá en los
-puntos que todavía no se capturan. Es una regresión lineal entrenada con las checadas reales de
-noviembre (ia/entrenar_pronostico.py, con scikit-learn); aquí solo se leen sus coeficientes del JSON,
-así el servidor no necesita scikit-learn.
+puntos que todavía no se capturan.
 
-Con qué pronostica (los "rasgos"):
-- delta_ultimo: la diferencia en el último punto capturado de ese viaje (0 si no tiene ninguno).
-- pasos: cuántos puntos faltan desde ese último punto hasta el que se pronostica.
-- trafico: promedio de la diferencia de las últimas 3 unidades que pasaron por ese punto en los
-  últimos 45 minutos (cómo está la calle ahorita).
-- tarde: si la salida es de la franja de la tarde (9:00–3:59).
-- el punto y el sentido.
+Cómo (lo que muestran los Excels de Damaris): una unidad NO recupera el retraso que trae. Al siguiente
+punto llega en promedio con ~1 min más, venga a tiempo o 10 min tarde. Por eso:
 
+    diferencia en un punto = diferencia en el último punto capturado
+                             + lo que se pronostica que se tarde de más en cada tramo hasta ahí
+
+- Lo de más en un tramo (A → B) sale de una regresión lineal con: el tramo (cada uno tiene su costumbre),
+  la franja, y cuánto de más se tardaron en ese tramo las últimas 3 unidades en los últimos 45 min
+  (el tráfico de ahorita).
+- Si el viaje aún no tiene ninguna hora, la diferencia en su primer punto sale de otra regresión con: el
+  punto, la franja y la diferencia de las últimas 3 unidades que pasaron por ese punto.
+
+Ambas se entrenan en ia/entrenar_pronostico.py (scikit-learn); aquí solo se leen sus coeficientes del JSON.
 Este mismo archivo lo usa el entrenamiento, así los rasgos se calculan igual al entrenar y al pronosticar.
 """
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Optional
+from typing import Any, Callable, Iterable, Optional
 
 VENTANA_TRAFICO_MIN = 45
 UNIDADES_TRAFICO = 3
 ARCHIVO_MODELO = Path(__file__).resolve().parents[3] / "ia" / "pronostico_coeficientes.json"
 
 
-@dataclass(frozen=True)
-class Situacion:
-    """Lo que se sabe de un viaje al pronosticar un punto."""
-    sentido: str
-    punto: str
-    tarde: bool
-    delta_ultimo: Optional[int]  # None = el viaje aún no tiene ninguna hora capturada
-    pasos: int                   # 1 = el siguiente punto
-    trafico: Optional[float]     # None = nadie ha pasado por ese punto en la ventana
-
-
-def rasgos(s: Situacion) -> dict:
-    tiene = s.delta_ultimo is not None
-    d = float(s.delta_ultimo or 0)
-    t = s.trafico
+def rasgos_tramo(sentido: str, desde: str, hasta: str, tarde: bool, reciente: Optional[float]) -> dict:
+    """Rasgos para lo de más en un tramo. `reciente` = promedio de lo de más de las últimas unidades."""
     return {
-        "delta_ultimo": d,
-        "tiene_dato": float(tiene),
-        "delta_x_pasos": d * s.pasos,
-        "pasos": float(s.pasos),
-        "trafico": float(t or 0),
-        "sin_trafico": float(t is None),
-        "trafico_sin_dato": float(t or 0) * (not tiene),
-        "tarde": float(s.tarde),
-        f"punto:{s.sentido}:{s.punto}": 1.0,
+        f"tramo:{sentido}:{desde}>{hasta}": 1.0,
+        "tarde": float(tarde),
+        "reciente": float(reciente or 0),
+        "sin_reciente": float(reciente is None),
     }
 
 
-def nombres_rasgos(puntos_por_sentido: dict) -> list:
-    """Las columnas del modelo, en orden fijo (para entrenar)."""
-    base = ["delta_ultimo", "tiene_dato", "delta_x_pasos", "pasos", "trafico", "sin_trafico", "trafico_sin_dato", "tarde"]
-    return base + [f"punto:{s}:{p}" for s, puntos in puntos_por_sentido.items() for p in puntos]
+def rasgos_inicio(sentido: str, punto: str, tarde: bool, trafico: Optional[float]) -> dict:
+    """Rasgos para la diferencia en el primer punto de un viaje sin capturas."""
+    return {
+        f"punto:{sentido}:{punto}": 1.0,
+        "tarde": float(tarde),
+        "trafico": float(trafico or 0),
+        "sin_trafico": float(trafico is None),
+    }
 
 
 def trafico(pasadas: Iterable, ahora: Any, ventana: Any) -> Optional[float]:
-    """Promedio de la diferencia de las últimas unidades que pasaron por el punto antes de `ahora`.
+    """Promedio de los valores de las últimas unidades antes de `ahora` dentro de la ventana.
 
-    `pasadas` = [(hora_real, delta_min)]; `ventana` es del mismo tipo que la resta de horas
-    (timedelta con datetimes, minutos con números).
+    `pasadas` = [(momento, valor)]: la diferencia en un punto, o lo de más en un tramo.
+    `ventana` es del mismo tipo que la resta de momentos (timedelta con datetimes, minutos con números).
     """
     recientes = sorted((h, d) for h, d in pasadas if ahora - ventana <= h < ahora)[-UNIDADES_TRAFICO:]
     if not recientes:
@@ -71,36 +60,65 @@ def trafico(pasadas: Iterable, ahora: Any, ventana: Any) -> Optional[float]:
     return sum(d for _, d in recientes) / len(recientes)
 
 
-def pendientes(puntos: list, capturas: dict, por_capturar: Iterable) -> list:
-    """Qué puntos pronosticar en un viaje y desde dónde.
+@dataclass
+class Lineal:
+    intercepto: float
+    coeficientes: dict
 
-    `puntos`: puntos de control del sentido en orden de ruta. `capturas`: {punto: delta} de lo ya capturado.
-    `por_capturar`: puntos del viaje sin hora real (y con hora programada).
-    Regresa [(punto, delta_ultimo, pasos)] solo para los puntos DESPUÉS del último capturado.
-    """
-    hechos = [i for i, p in enumerate(puntos) if p in capturas]
-    ultimo = max(hechos) if hechos else -1
-    delta = capturas[puntos[ultimo]] if hechos else None
-    faltan = set(por_capturar)
-    return [(p, delta, i - ultimo) for i, p in enumerate(puntos) if i > ultimo and p in faltan]
+    def valor(self, rasgos: dict) -> float:
+        return self.intercepto + sum(self.coeficientes.get(k, 0.0) * v for k, v in rasgos.items())
+
+    @classmethod
+    def desde_dict(cls, datos: dict) -> "Lineal":
+        return cls(float(datos["intercepto"]), {k: float(v) for k, v in datos["coeficientes"].items()})
 
 
 @dataclass
 class Modelo:
-    intercepto: float
-    coeficientes: dict
+    tramo: Lineal
+    inicio: Lineal
     info: dict = field(default_factory=dict)
 
     @classmethod
     def desde_dict(cls, datos: dict) -> "Modelo":
-        return cls(float(datos["intercepto"]), {k: float(v) for k, v in datos["coeficientes"].items()},
-                   {k: v for k, v in datos.items() if k not in ("intercepto", "coeficientes")})
+        return cls(Lineal.desde_dict(datos["tramo"]), Lineal.desde_dict(datos["inicio"]),
+                   {k: v for k, v in datos.items() if k not in ("tramo", "inicio")})
 
     @classmethod
     def cargar(cls, archivo: Path = ARCHIVO_MODELO) -> "Modelo":
         return cls.desde_dict(json.loads(Path(archivo).read_text(encoding="utf-8")))
 
-    def predecir(self, s: Situacion) -> int:
-        """Minutos de diferencia pronosticados (+ tarde, − adelantado), redondeados."""
-        valor = self.intercepto + sum(self.coeficientes.get(k, 0.0) * v for k, v in rasgos(s).items())
-        return int(round(valor))
+    def de_mas_en_tramo(self, sentido: str, desde: str, hasta: str, tarde: bool, reciente: Optional[float]) -> float:
+        return self.tramo.valor(rasgos_tramo(sentido, desde, hasta, tarde, reciente))
+
+    def en_primer_punto(self, sentido: str, punto: str, tarde: bool, trafico_punto: Optional[float]) -> float:
+        return self.inicio.valor(rasgos_inicio(sentido, punto, tarde, trafico_punto))
+
+    def pronosticar(self, sentido: str, puntos: list, tarde: bool, capturas: dict, faltan: Iterable,
+                    reciente_tramo: Callable, trafico_punto: Callable) -> list:
+        """[(punto, diferencia pronosticada, basado_en)] para los puntos de `faltan` después del último capturado.
+
+        `puntos`: puntos de control del sentido en orden de ruta. `capturas`: {punto: diferencia real}.
+        `reciente_tramo(desde, hasta)` y `trafico_punto(punto)` dan el tráfico de ahorita (o None).
+        """
+        faltan = set(faltan)
+        hechos = [i for i, p in enumerate(puntos) if p in capturas]
+        if hechos:
+            inicio = max(hechos)
+            delta = float(capturas[puntos[inicio]])
+            basado_en = "ultima_checada"
+        else:
+            propios = [i for i, p in enumerate(puntos) if p in faltan]
+            if not propios:
+                return []
+            inicio = propios[0]
+            delta = self.en_primer_punto(sentido, puntos[inicio], tarde, trafico_punto(puntos[inicio]))
+            basado_en = "sin_checadas"
+        resultado = [] if hechos else [(puntos[inicio], int(round(delta)), basado_en)]
+        for desde, hasta in zip(puntos[inicio:], puntos[inicio + 1:]):
+            if not any(p in faltan for p in puntos[puntos.index(hasta):]):
+                break  # ya no queda nada que pronosticar en este viaje
+            delta += self.de_mas_en_tramo(sentido, desde, hasta, tarde, reciente_tramo(desde, hasta))
+            if hasta in faltan:
+                resultado.append((hasta, int(round(delta)), basado_en))
+        return resultado
