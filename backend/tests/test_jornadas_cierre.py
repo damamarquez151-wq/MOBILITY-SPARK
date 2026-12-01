@@ -63,3 +63,22 @@ def test_solo_el_admin_reabre_y_antes_de_las_4(cliente, reloj):
 
 def test_jornada_que_no_existe(cliente):
     assert cliente.post("/api/jornadas/999/cerrar", headers=entrar(cliente, "admin")).status_code == 404
+
+    # ---------- Reabrir el día de hoy sin saber su id (botón de Lili) ----------
+
+def test_el_admin_reabre_el_dia_de_hoy(cliente):
+    jornada_id = abrir_dia(cliente, [JEFE])
+    cliente.post(f"/api/jornadas/{jornada_id}/cerrar", headers=entrar(cliente, "damaris"))
+    admin = entrar(cliente, "admin")
+    r = cliente.post("/api/jornadas/hoy/reabrir", headers=admin)
+    assert r.status_code == 200
+    assert r.json()["id"] == jornada_id and r.json()["estado"] == "abierta"
+    assert cliente.post("/api/jornadas/hoy/reabrir", headers=admin).status_code == 409  # ya estaba abierto
+
+
+def test_reabrir_hoy_solo_admin_y_404_si_no_hay_dia(cliente):
+    assert cliente.post("/api/jornadas/hoy/reabrir", headers=entrar(cliente, "admin")).status_code == 404
+    jornada_id = abrir_dia(cliente, [JEFE])
+    damaris = entrar(cliente, "damaris")
+    cliente.post(f"/api/jornadas/{jornada_id}/cerrar", headers=damaris)
+    assert cliente.post("/api/jornadas/hoy/reabrir", headers=damaris).status_code == 403
