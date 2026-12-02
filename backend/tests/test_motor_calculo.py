@@ -132,7 +132,35 @@ def test_ejemplo_de_damaris():
 
 
 def test_tambien_cuando_va_muy_adelantado():
-    assert amarillos(_pasos(4, 0, 3)) == {2}
+    assert amarillos(_pasos(2, -2, 1)) == {2}  # va adelantada y 3+ abajo de las dos
+    assert amarillos(_pasos(6, -2, 11)) == {2}  # caso 1 de Damaris (2 dic): adelantada entre dos tarde
+
+
+def test_por_abajo_solo_si_va_adelantada():
+    # Eco 13 en BACHO (Damaris, 2 dic): +1 entre +6 y +11 va a su tiempo, no se marca.
+    assert amarillos(_pasos(6, 1, 11)) == set()
+    assert amarillos(_pasos(4, 0, 3)) == set()  # con 0 tampoco
+
+
+def test_por_arriba_aunque_las_vecinas_vayan_adelantadas():
+    assert amarillos(_pasos(-1, 4, -2)) == {2}  # caso 2 de Damaris (2 dic)
+
+
+def test_grupo_de_hasta_tres_entre_dos_orillas():
+    # Damaris (2 dic): +1, +5, +5, +1 → los dos +5; hasta 3 unidades seguidas.
+    assert amarillos(_pasos(1, 5, 5, 1)) == {2, 3}
+    assert amarillos(_pasos(1, 5, 5, 5, 1)) == {2, 3, 4}
+    assert amarillos(_pasos(1, 5, 4, 1)) == {2, 3}  # cada una 3+ arriba de las dos orillas
+    assert amarillos(_pasos(1, 5, 3, 1)) == set()  # el +3 va solo 2 arriba de las orillas: el grupo no cuenta
+
+
+def test_cuatro_o_mas_seguidas_ya_no_se_marcan():
+    assert amarillos(_pasos(1, 5, 5, 5, 5, 1)) == set()
+
+
+def test_grupo_por_abajo_solo_si_van_adelantadas():
+    assert amarillos(_pasos(2, -2, -3, 1)) == {2, 3}
+    assert amarillos(_pasos(6, 1, 1, 11)) == set()  # a su tiempo
 
 
 def test_menos_de_3_no_se_marca():
