@@ -723,3 +723,10 @@ td.min.pronostico { color: var(--gris); font-style: italic; font-weight: 500; }
 }
 
 .boton-reabrir { display: block; margin-top: 10px; }
+
+/* Corregir viaje: ECO, ORIGEN y SALIDA se pueden tocar en Checadas */
+td.editable-viaje { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+td.editable-viaje:hover { background: var(--fondo-suave, rgba(0, 0, 0, 0.04)); }
+#dialogo-viaje label { margin-top: 8px; }
+#dialogo-viaje input, #dialogo-viaje select { font-size: 16px; padding: 8px; }
+#dialogo-viaje button.peligro, #dialogo-viaje button.peligro:hover { background: var(--texto-tarde); color: var(--blanco); }

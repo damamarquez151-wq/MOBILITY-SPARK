@@ -281,9 +281,16 @@ function dibujarTabla(clave) {
       if (fila.solicitud_pendiente) tr.classList.add("pendiente-viaje");
     }
 
-    tr.insertCell().textContent = fila.eco;
-    tr.insertCell().textContent = fila.origen;
-    tr.insertCell().textContent = fila.salida;
+    // ECO, ORIGEN y SALIDA. En Checadas, la monitorista les da clic para corregir o borrar el viaje.
+    for (const texto of [fila.eco, fila.origen, fila.salida]) {
+      const td = tr.insertCell();
+      td.textContent = texto;
+      if (modo === "checadas" && PUEDE_CAPTURAR) {
+        td.classList.add("editable-viaje");
+        td.title = "Clic para corregir o borrar este viaje";
+        td.addEventListener("click", () => abrirCorregirViaje(clave, fila));
+      }
+    }
 
     for (const punto of datos.puntos) {
       const checada = fila.checadas[punto];
@@ -683,6 +690,80 @@ setInterval(async () => {
   await cargarTodo();
   if (modo === "solicitudes") dibujarSolicitudes();
 }, CADA_CUANTO_MS);
+
+// ---------- Corregir o borrar un viaje ----------
+//   PATCH  /api/viajes/{id} {eco, origen, salida} → el servidor recalcula horas programadas, minutos y amarillos
+//   DELETE /api/viajes/{id} → solo si el viaje no tiene horas capturadas (si tiene: 409 con el motivo)
+let viajeEnEdicion = null;      // {clave, fila}
+let confirmarBorrado = false;   // borrar pide dos clics
+
+function abrirCorregirViaje(clave, fila) {
+  if (SIN_SERVIDOR) {
+    avisar("Para corregir viajes hace falta el servidor.");
+    return;
+  }
+  viajeEnEdicion = { clave, fila };
+  confirmarBorrado = false;
+  const formulario = document.getElementById("form-corregir");
+  // Los mismos orígenes que el formulario de "Agregar viaje" de ese sentido
+  formulario.origen.innerHTML = document.querySelector("#form-" + clave + " select[name=origen]").innerHTML;
+  formulario.eco.value = fila.eco;
+  formulario.origen.value = fila.origen;
+  formulario.salida.value = fila.salida;
+  document.getElementById("viaje-detalle").textContent = datosPorSentido[clave].sentido +
+    ". Si cambias el origen o la salida, el sistema vuelve a calcular las horas programadas y los minutos de más.";
+  document.getElementById("viaje-mensaje").textContent = "";
+  document.getElementById("boton-borrar-viaje").textContent = "Borrar viaje";
+  document.getElementById("dialogo-viaje").showModal();
+}
+
+async function corregirViaje(evento) {
+  evento.preventDefault(); // nosotros decidimos cuándo se cierra
+  const accion = evento.submitter ? evento.submitter.value : "guardar";
+  const dialogo = document.getElementById("dialogo-viaje");
+  const mensaje = document.getElementById("viaje-mensaje");
+  if (accion === "cancelar") {
+    dialogo.close();
+    return;
+  }
+  const { clave, fila } = viajeEnEdicion;
+  let respuesta;
+  if (accion === "borrar") {
+    if (!confirmarBorrado) {
+      confirmarBorrado = true;
+      evento.submitter.textContent = "¿Seguro? Clic otra vez";
+      return;
+    }
+    respuesta = await pedirConSesion("/api/viajes/" + fila.viaje_id, { method: "DELETE" });
+  } else {
+    const formulario = evento.target;
+    const eco = formulario.eco.value.trim();
+    const salida = convertirHora(formulario.salida.value);
+    if (!eco) {
+      mensaje.textContent = "Falta el eco.";
+      return;
+    }
+    if (!salida) {
+      mensaje.textContent = "Escribe la salida así: 1432 o 14:32.";
+      return;
+    }
+    respuesta = await pedirConSesion("/api/viajes/" + fila.viaje_id, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eco, origen: formulario.origen.value, salida }),
+    });
+  }
+  if (!respuesta.ok) {
+    mensaje.textContent = await leerError(respuesta); // ej. "El viaje ya tiene horas capturadas; bórralas primero"
+    return;
+  }
+  dialogo.close();
+  document.getElementById("mensaje-" + clave).textContent =
+    accion === "borrar" ? "Viaje de eco " + fila.eco + " borrado." : "Viaje corregido.";
+  await cargarSentido(clave);
+}
+
+document.getElementById("form-corregir").addEventListener("submit", corregirViaje);
 
 // ---------- 6) Arrancar ----------
 cambiarPestana(modo); // deja botones, formularios y ayuda como deben estar

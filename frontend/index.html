@@ -210,6 +210,23 @@
     </form>
   </dialog>
 
+  <!-- Corregir o borrar un viaje (clic en ECO, ORIGEN o SALIDA en Checadas) -->
+  <dialog id="dialogo-viaje">
+    <form id="form-corregir">
+      <h3>Corregir viaje</h3>
+      <p id="viaje-detalle"></p>
+      <label>Eco <input name="eco" autocomplete="off"></label>
+      <label>Origen <select name="origen"></select></label>
+      <label>Salida <input name="salida" maxlength="5" inputmode="numeric" placeholder="1432" autocomplete="off"></label>
+      <p id="viaje-mensaje" class="mensaje-error" role="alert"></p>
+      <div class="dialogo-botones">
+        <button type="submit" value="borrar" class="peligro" id="boton-borrar-viaje">Borrar viaje</button>
+        <button type="submit" value="cancelar">Cancelar</button>
+        <button type="submit" value="guardar" class="principal">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="js/sesion.js"></script>
   <script src="js/jornada.js"></script>
   <script src="js/solicitudes.js"></script>
