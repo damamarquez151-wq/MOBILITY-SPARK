@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 ZONA = ZoneInfo("America/Mexico_City")
 INICIO_DIA = time(4, 0)
 UMBRAL_AMARILLO = 3  # minutos (confirmado por Damaris)
+GRUPO_MAXIMO = 3  # hasta 3 unidades seguidas se marcan juntas; 4 o más ya es tráfico general
 
 IDA = "Huixquilucan→Toreo"
 REGRESO = "Toreo→Huixquilucan"
@@ -139,16 +140,29 @@ class Paso:
 
 
 def amarillos(pasos: Iterable[Paso]) -> set:
-    """ids de checadas que van en amarillo automático en UN punto (mismo sentido y jornada)."""
+    """ids de checadas que van en amarillo automático en UN punto (mismo sentido y jornada).
+
+    Se ordenan las unidades por hora real y se buscan grupos de 1 a GRUPO_MAXIMO unidades seguidas,
+    comparadas con las dos de las orillas (la de antes del grupo y la de después):
+    - Por arriba: TODAS van 3 min o más MÁS TARDE que las dos orillas. Ej. +1, +5, +5, +1 → los dos +5.
+    - Por abajo: TODAS van 3 min o más MÁS TEMPRANO que las dos orillas y van adelantadas (delta < 0):
+      una unidad a su tiempo (0, +1…) no se pinta porque las de los costados vayan tarde.
+    Un grupo de 4 o más ya es tráfico general y no se marca (Damaris, 2 dic).
+    """
     con_delta = sorted((p for p in pasos if p.delta is not None), key=lambda p: (p.hora_real, p.checada_id))
     marcadas = set()
-    for anterior, actual, siguiente in zip(con_delta, con_delta[1:], con_delta[2:]):
-        arriba = actual.delta - anterior.delta
-        abajo = actual.delta - siguiente.delta
-        if (arriba >= UMBRAL_AMARILLO and abajo >= UMBRAL_AMARILLO) or (
-            arriba <= -UMBRAL_AMARILLO and abajo <= -UMBRAL_AMARILLO
-        ):
-            marcadas.add(actual.checada_id)
+    for inicio in range(1, len(con_delta) - 1):
+        for largo in range(1, GRUPO_MAXIMO + 1):
+            fin = inicio + largo  # la orilla de después
+            if fin >= len(con_delta):
+                break
+            antes, despues = con_delta[inicio - 1].delta, con_delta[fin].delta
+            grupo = con_delta[inicio:fin]
+            arriba = all(p.delta - antes >= UMBRAL_AMARILLO and p.delta - despues >= UMBRAL_AMARILLO for p in grupo)
+            abajo = all(p.delta < 0 and antes - p.delta >= UMBRAL_AMARILLO and despues - p.delta >= UMBRAL_AMARILLO
+                        for p in grupo)
+            if arriba or abajo:
+                marcadas.update(p.checada_id for p in grupo)
     return marcadas
 
 
