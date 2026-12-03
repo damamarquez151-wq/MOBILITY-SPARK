@@ -268,6 +268,9 @@ function dibujarTabla(clave) {
   document.getElementById("titulo-" + clave).textContent = datos.sentido;
 
   const tabla = document.getElementById("tabla-" + clave);
+  // Al redibujar (cada 30 s) la tabla se vacía un instante: guardamos dónde iba el deslizado
+  const caja = tabla.parentElement;
+  const deslizado = { arriba: caja.scrollTop, lado: caja.scrollLeft };
   tabla.innerHTML = "";
   tabla.className = (modo === "tiempos") ? "tabla-tiempos" : "tabla-checadas";
 
@@ -302,7 +305,24 @@ function dibujarTabla(clave) {
     }
   }
   actualizarContadorSolicitudes(); // el numerito de la pestaña Solicitudes
+  ajustarAltoTablas();
+  caja.scrollTop = deslizado.arriba;   // y lo regresamos a donde estaba
+  caja.scrollLeft = deslizado.lado;
 }
+
+// Cada tabla se desliza dentro de su caja, que ocupa lo que queda de pantalla hacia abajo.
+// Así los títulos de las columnas nunca se pierden. Si las tablas están una debajo de otra
+// (celular o letra grande), las dos usan el mismo alto que la primera.
+function ajustarAltoTablas() {
+  const cajas = [...document.querySelectorAll(".caja-tabla")];
+  const primera = cajas.find((caja) => caja.offsetParent !== null);   // la que se ve
+  if (!primera) return;
+  const zoom = parseFloat(getComputedStyle(document.querySelector("main")).zoom) || 1;
+  const arriba = primera.getBoundingClientRect().top + window.scrollY;
+  const alto = Math.max(260, window.innerHeight - arriba - 28);
+  for (const caja of cajas) caja.style.maxHeight = (alto / zoom) + "px";   // el zoom lo vuelve a multiplicar
+}
+window.addEventListener("resize", ajustarAltoTablas);
 
 // Encabezado. En Tiempos lleva dos renglones: el punto arriba y "Prog. | Min." abajo.
 function dibujarEncabezado(tabla, datos) {
