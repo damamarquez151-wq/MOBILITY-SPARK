@@ -32,6 +32,7 @@ function aplicarPreferencias(preferencias) {
   document.documentElement.dataset.tema = preferencias.tema;
   const contenido = document.querySelector("main");
   if (contenido) contenido.style.zoom = preferencias.zoom;
+  if (typeof ajustarAltoTablas === "function") ajustarAltoTablas();   // la caja de la tabla cambia de alto
   // Con letra grande ya no caben dos tablas lado a lado: se ponen una arriba de otra.
   document.documentElement.classList.toggle("zoom-grande", preferencias.zoom > 1.05);
 

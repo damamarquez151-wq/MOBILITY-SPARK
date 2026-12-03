@@ -130,7 +130,6 @@ button.principal:hover { background: var(--naranja-claro); }
   border: 1px solid var(--borde);
   border-radius: 12px;
   box-shadow: var(--sombra);
-  overflow-x: auto;   /* si la tabla no cabe, se desliza a los lados */
 }
 .sentido h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: var(--texto); }
 
@@ -173,7 +172,6 @@ table {
   font-variant-numeric: tabular-nums;   /* todos los números del mismo ancho */
 }
 th {
-  position: sticky; top: 0;             /* el encabezado se queda fijo al bajar */
   padding: 8px 6px;
   background: var(--encabezado);
   color: var(--blanco);
@@ -730,3 +728,10 @@ td.editable-viaje:hover { background: var(--fondo-suave, rgba(0, 0, 0, 0.04)); }
 #dialogo-viaje label { margin-top: 8px; }
 #dialogo-viaje input, #dialogo-viaje select { font-size: 16px; padding: 8px; }
 #dialogo-viaje button.peligro, #dialogo-viaje button.peligro:hover { background: var(--texto-tarde); color: var(--blanco); }
+
+/* ===== Encabezados fijos (pedido de Damaris) =====
+   La tabla se desliza DENTRO de su caja (arriba-abajo y a los lados). Así el encabezado de la
+   página, las pestañas, el título y los nombres de las columnas se quedan siempre a la vista.
+   La altura de la caja la calcula checadas.js (ajustarAltoTablas) según el espacio de la pantalla. */
+.caja-tabla { overflow: auto; }
+thead { position: sticky; top: 0; z-index: 3; }   /* los dos renglones del encabezado juntos */
